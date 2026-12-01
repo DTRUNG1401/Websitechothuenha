@@ -24,9 +24,9 @@ Tài liệu này hướng dẫn chụp từng hình trong **Chương 3** theo m�
 | | |
 |---|---|
 | File | `RentHouseMVC/Views/Shared/_Layout.cshtml` |
-| Đoạn nên chụp | **Dòng 13 – 78**: phần `<head>` (link Bootstrap, Bootstrap Icons, theme.css, site.css), header có menu `<nav>` và `@RenderBody()` |
-| Chụp thêm (nếu cần) | Dòng 80 – 127: `<footer>` và các thẻ `<script>`, `@RenderSection("scripts", required: false)` |
-| Hình phụ cho Admin | `RentHouseMVC/Areas/Admin/Views/Shared/_AdminLayout.cshtml` (dòng 27 – 60: menu bên trái; dòng 62 – 82: thanh trên và `@RenderBody()`) |
+| Đoạn nên chụp | **Dòng 14 – 86**: phần `<head>` (link Bootstrap, Bootstrap Icons, theme.css, site.css), header có menu `<nav>` (kèm liên kết "Đã lưu") và `@RenderBody()` |
+| Chụp thêm (nếu cần) | Dòng 88 – 138: `<footer>` và các thẻ `<script>`, `@RenderSection("scripts", required: false)` |
+| Hình phụ cho Admin | `RentHouseMVC/Areas/Admin/Views/Shared/_AdminLayout.cshtml` (dòng 30 – 71: menu bên trái; dòng 73 – 92: thanh trên và `@RenderBody()`) |
 
 Gợi ý chú thích: *"Layout page _Layout.cshtml dùng chung cho các trang phía khách: khai báo Bootstrap, menu điều hướng
 (menu loại nhà lấy từ database bằng child action `Html.Action("CategoryMenu", "Home")`) và vị trí `@RenderBody()`."*
@@ -41,11 +41,12 @@ Vẽ bằng SQL Server Management Studio:
 2. Ở **Object Explorer** mở **Databases → RentHouseDB**.
 3. Chuột phải **Database Diagrams → New Database Diagram**.
    - Nếu SSMS hỏi *"...does not have one or more of the support objects required to use database diagramming. Do you wish to create them?"* → bấm **Yes**.
-4. Trong hộp **Add Table** chọn cả 4 bảng `Account`, `Category`, `House`, `RentalRequest` → **Add** → **Close**.
-5. Kéo sắp xếp: `Category` bên trái, `House` ở giữa, `RentalRequest` bên phải, `Account` đứng riêng phía dưới.
+4. Trong hộp **Add Table** chọn cả 6 bảng `Account`, `Category`, `ContactMessage`, `House`, `HouseImage`, `RentalRequest` → **Add** → **Close**.
+5. Kéo sắp xếp: `Category` bên trái, `House` ở giữa, `RentalRequest` bên phải, `HouseImage` dưới `House`;
+   `Account` và `ContactMessage` đứng riêng phía dưới (hai bảng này không có khóa ngoại).
    Chuột phải vùng trống → **Arrange Tables** nếu muốn tự sắp. Chuột phải từng bảng → **Table View → Standard**
    để hiện cả kiểu dữ liệu và *Allow Nulls*.
-6. Các đường nối sẽ hiện tên khóa ngoại khi rê chuột: `FK_House_Category`, `FK_RentalRequest_House`.
+6. Các đường nối sẽ hiện tên khóa ngoại khi rê chuột: `FK_House_Category`, `FK_RentalRequest_House`, `FK_HouseImage_House`.
 7. Bấm **Ctrl+S**, đặt tên `RentHouseDiagram`, rồi chụp màn hình vùng sơ đồ.
    (Hoặc chuột phải vùng trống → **Copy Diagram to Clipboard** → dán vào Word.)
 
@@ -67,7 +68,7 @@ Sau đó chuột phải **Database Diagrams → Refresh** và làm lại bước
 |---|---|
 | File | `RentHouseMVC/Models/RentHouseClassDiagram.cd` |
 | Cách mở | Solution Explorer → `Models` → nhấp đúp `RentHouseClassDiagram.cd` |
-| Nội dung | 4 entity `Category`, `House`, `RentalRequest`, `Account` và lớp `RentHouseDBContext`; mũi tên quan hệ `Category → House` (thuộc tính `Houses`) và `House → RentalRequest` (thuộc tính `RentalRequests`) |
+| Nội dung | 6 entity `Category`, `House`, `RentalRequest`, `Account`, `HouseImage`, `ContactMessage` và lớp `RentHouseDBContext`; mũi tên quan hệ `Category → House` (thuộc tính `Houses`), `House → RentalRequest` (thuộc tính `RentalRequests`) và `House → HouseImage` (thuộc tính `Images`) |
 
 - Nếu file mở ra dạng XML hoặc báo không mở được: vào **Visual Studio Installer → Modify → Individual components** → tích **Class Designer** → Modify.
 - Nhấp mũi tên nhỏ ở góc mỗi lớp để mở rộng danh sách thuộc tính. Có thể kéo lại vị trí các lớp cho đẹp rồi **Ctrl+S**.
@@ -80,7 +81,7 @@ Sau đó chuột phải **Database Diagrams → Refresh** và làm lại bước
 | | |
 |---|---|
 | File | `RentHouseMVC/Models/RentHouseDBContext.cs` |
-| Đoạn nên chụp | **Toàn bộ file (dòng 1 – 63)**. Nếu phải chia 2 hình: dòng 1 – 28 (static constructor gọi `Database.SetInitializer<RentHouseDBContext>(null)`, constructor `base("name=RentHouseDBContext")`, 4 `DbSet`) và dòng 30 – 61 (`OnModelCreating`: tắt `PluralizingTableNameConvention`, cấu hình quan hệ, `HasPrecision(18, 0)`, `IsUnicode(false)`) |
+| Đoạn nên chụp | **Toàn bộ file (dòng 1 – 76)**. Nếu phải chia 2 hình: dòng 1 – 30 (static constructor gọi `Database.SetInitializer<RentHouseDBContext>(null)`, constructor `base("name=RentHouseDBContext")`, 6 `DbSet`) và dòng 32 – 74 (`OnModelCreating`: tắt `PluralizingTableNameConvention`, cấu hình 3 quan hệ, `HasPrecision(18, 0)`, `IsUnicode(false)`) |
 | Chụp kèm | Chuỗi kết nối trong `RentHouseMVC/Web.config` (dòng có `name="RentHouseDBContext"`) |
 
 ---
@@ -99,7 +100,7 @@ Sau đó chuột phải **Database Diagrams → Refresh** và làm lại bước
 | | |
 |---|---|
 | File | `RentHouseMVC/Models/House.cs` |
-| Đoạn nên chụp | **Dòng 1 – 72** (toàn bộ). Nếu dài quá một màn hình, chia 2 hình: dòng 1 – 45 (HouseId, Title, Address, District, Price, Acreage, Bedrooms) và dòng 45 – 72 (Description, Image, Status, PostedDate, CatId, navigation `Category` với `[ForeignKey("CatId")]`, `RentalRequests`) |
+| Đoạn nên chụp | **Dòng 1 – 76** (toàn bộ). Nếu dài quá một màn hình, chia 2 hình: dòng 1 – 46 (constructor khởi tạo 2 collection, HouseId, Title, Address, District, Price, Acreage, Bedrooms) và dòng 48 – 76 (Description, Image, Status, PostedDate, CatId, navigation `Category` với `[ForeignKey("CatId")]`, `RentalRequests`, `Images`) |
 
 ---
 
@@ -108,7 +109,7 @@ Sau đó chuột phải **Database Diagrams → Refresh** và làm lại bước
 | | |
 |---|---|
 | File | `RentHouseMVC/Controllers/HouseController.cs` |
-| Đoạn nên chụp | **Dòng 11 – 46**: hằng số `PageSize = 9`, khai báo `RentHouseDBContext db` và action `Index(int? id, int page = 1)` – lọc theo mã loại (`id` null thì lấy tất cả), sắp xếp theo ngày đăng, phân trang bằng `PagedList<House>` |
+| Đoạn nên chụp | **Dòng 12 – 47**: hằng số `PageSize = 9`, khai báo `RentHouseDBContext db` và action `Index(int? id, int page = 1)` – lọc theo mã loại (`id` null thì lấy tất cả), sắp xếp theo ngày đăng, phân trang bằng `PagedList<House>` |
 | Chụp kèm (tùy chọn) | `RentHouseMVC/Helpers/PagedList.cs` (lớp phân trang tự viết, dòng 37 – 71 là constructor dùng `Skip/Take`) |
 
 ---
@@ -118,8 +119,8 @@ Sau đó chuột phải **Database Diagrams → Refresh** và làm lại bước
 | | |
 |---|---|
 | File | `RentHouseMVC/Controllers/HouseController.cs` |
-| Đoạn nên chụp | **Dòng 139 – 152**: action `Details(int id)` (lấy nhà kèm loại bằng `Include`, `HttpNotFound()` nếu không có) |
-| Chụp thêm | **Dòng 154 – 216**: action POST `SendRequest` (`[HttpPost]`, `[ValidateAntiForgeryToken]`, chặn nhà "Đã thuê", kiểm tra ngày xem, lưu `RentalRequest`) và **dòng 218 – 234**: `BuildDetailsModel` lấy 4 nhà cùng loại |
+| Đoạn nên chụp | **Dòng 140 – 153**: action `Details(int id)` (lấy nhà kèm loại bằng `Include`, `HttpNotFound()` nếu không có) |
+| Chụp thêm | **Dòng 155 – 218**: action POST `SendRequest` (`[HttpPost]`, `[ValidateAntiForgeryToken]`, chặn nhà "Đã thuê", kiểm tra ngày xem, lưu `RentalRequest`, trả mã lịch hẹn) và **dòng 237 – 269**: `BuildDetailsModel` lấy danh sách ảnh cho thư viện ảnh và 4 nhà cùng loại |
 
 ---
 
@@ -129,7 +130,7 @@ Sau đó chuột phải **Database Diagrams → Refresh** và làm lại bước
 |---|---|
 | File | `RentHouseMVC/Views/House/Index.cshtml` |
 | Đoạn nên chụp | Chia 2 hình: **dòng 1 – 52** (`@model HouseListViewModel`, tiêu đề trang, thanh loại nhà `@foreach (var c in Model.Categories)`) và **dòng 54 – 105** (bộ lọc `@Html.Partial("_HouseFilter", filter)`, dòng "12 nhà" + ô sắp xếp, lưới nhà `@foreach (var house in Model.Houses)` + `@Html.Partial("_HouseCard", house)`, thanh phân trang `_Pager`) |
-| Chụp kèm | `RentHouseMVC/Views/Shared/_HouseCard.cshtml` (dòng 1 – 24): thẻ hiển thị 1 nhà – ảnh, giá `DisplayHelper.FormatMoney`, tiêu đề, dòng "80 m² · 3 PN · Bình Thạnh", nhãn "Đã thuê" |
+| Chụp kèm | `RentHouseMVC/Views/Shared/_HouseCard.cshtml` (dòng 1 – 29): thẻ hiển thị 1 nhà – ảnh, nút trái tim lưu nhà, giá `DisplayHelper.FormatMoney`, tiêu đề, dòng "80 m² · 3 PN · Bình Thạnh", nhãn "Đã thuê" |
 
 ---
 
@@ -150,7 +151,7 @@ Sau đó chuột phải **Database Diagrams → Refresh** và làm lại bước
 | | |
 |---|---|
 | File | `RentHouseMVC/Views/House/Details.cshtml` |
-| Đoạn nên chụp | Chia 2–3 hình: **dòng 1 – 70** (thông tin nhà: ảnh, tiêu đề, địa chỉ, thông số dạng danh sách 2 cột `spec-list`, mô tả), **dòng 72 – 141** (hộp đặt lịch: giá ở đầu hộp, `@if (Model.CanRequest)`, `Html.BeginForm("SendRequest", ...)`, `@Html.AntiForgeryToken()`, `TextBoxFor`/`ValidationMessageFor`; nhánh `else` hiện "Nhà đã có người thuê"), **dòng 144 – 172** (nhà cùng loại và `@section scripts` nạp jQuery Validation) |
+| Đoạn nên chụp | Chia 3–4 hình: **dòng 1 – 77** (thư viện ảnh `@for` qua `photos`, tiêu đề, địa chỉ, nút "Lưu nhà" / "Xem bản đồ", thông số nhanh), **dòng 79 – 117** (thông số dạng danh sách 2 cột `spec-list`, mô tả, bản đồ Google Maps), **dòng 119 – 195** (hộp đặt lịch: giá ở đầu hộp, thông báo mã lịch hẹn, `@if (Model.CanRequest)`, `Html.BeginForm("SendRequest", ...)`, `@Html.AntiForgeryToken()`, `TextBoxFor`/`ValidationMessageFor`; nhánh `else` hiện "Nhà đã có người thuê"), **dòng 197 – 225** (nhà cùng loại và `@section scripts` nạp jQuery Validation) |
 
 ---
 
@@ -159,9 +160,20 @@ Sau đó chuột phải **Database Diagrams → Refresh** và làm lại bước
 1. Từ trang chủ hoặc trang danh sách bấm vào một nhà **Còn trống**, ví dụ `http://localhost:50780/House/Details/10`
    (Căn hộ mini full nội thất trung tâm Phú Nhuận). Chụp cả trang: ảnh, thông số, hộp **Đặt lịch xem nhà** bên phải có giá `6.500.000 đ /tháng` ở đầu hộp, các nhà cùng loại bên dưới.
 2. Hình minh họa kiểm tra dữ liệu: bấm **Gửi yêu cầu** khi để trống họ tên / nhập SĐT sai (vd `123`) → chụp các dòng báo lỗi đỏ.
-3. Hình gửi thành công: nhập đủ (vd *Nguyễn Văn B*, *0909123456*, chọn ngày giờ ngày mai) → **Gửi yêu cầu** → chụp thông báo *"Gửi yêu cầu thành công!..."* trong hộp đặt lịch.
+3. Hình gửi thành công: nhập đủ (vd *Nguyễn Văn B*, *0909123456*, chọn ngày giờ ngày mai) → **Gửi yêu cầu** → chụp thông báo *"Đã gửi yêu cầu. Mã lịch hẹn của bạn là #6..."* trong hộp đặt lịch.
    Sau đó vào trang Admin → **Yêu cầu thuê** sẽ thấy yêu cầu mới ở trạng thái *Chờ duyệt* (hình cho phần quản trị).
 4. Hình nhà **Đã thuê** (form bị ẩn): `http://localhost:50780/House/Details/3` hoặc `/House/Details/12`.
+
+---
+
+## Các hình gợi ý thêm cho phần khách (chức năng mở rộng)
+
+| Hình | Cách mở |
+|---|---|
+| Thư viện ảnh + bản đồ | `http://localhost:50780/House/Details/1` (3 ảnh, bấm ‹ › hoặc ảnh nhỏ); cuộn xuống mục **Vị trí** |
+| Nhà đã lưu | Bấm trái tim trên vài thẻ nhà → bấm **Đã lưu** trên thanh menu |
+| Tra cứu lịch hẹn | `http://localhost:50780/Booking/Lookup`, nhập mã `1` và số `0901234567` → **Tra cứu** |
+| Form liên hệ | `http://localhost:50780/Home/Contact`, bấm **Gửi tin nhắn** khi để trống để chụp các dòng báo lỗi |
 
 ---
 
@@ -174,5 +186,9 @@ Sau đó chuột phải **Database Diagrams → Refresh** và làm lại bước
 | Quản lý loại nhà | Menu **Loại nhà**; thử **Xóa** loại "Phòng trọ" để chụp thông báo *"Không thể xóa!..."* |
 | Thêm nhà + upload ảnh | Menu **Nhà cho thuê → Đăng nhà mới** |
 | Danh sách yêu cầu | Menu **Yêu cầu thuê**, bấm các tab *Chờ duyệt / Đã duyệt / Đã hủy* |
+| Tin nhắn liên hệ | Menu **Tin nhắn liên hệ** (có sẵn 2 tin chưa đọc in đậm); mở một tin để chụp trang chi tiết |
+| Tài khoản quản trị | Menu **Tài khoản quản trị → Thêm tài khoản** |
+| Thư viện ảnh khi sửa nhà | **Nhà cho thuê** → **Sửa** nhà "Nhà nguyên căn 1 trệt 2 lầu..." (thẻ *Ảnh khác* có 2 ảnh) |
+| Tìm và xuất Excel yêu cầu | **Yêu cầu thuê** → nhập `0901` → **Tìm**; bấm **Xuất Excel** rồi mở file tải về |
 | Trang lỗi 404 | `http://localhost:50780/House/Details/9999` hoặc `http://localhost:50780/abc` |
 | Trang lỗi 500 | Tạm sửa `Data Source` trong Web.config thành tên sai rồi mở trang chủ (nhớ sửa lại sau khi chụp) |
