@@ -1,6 +1,7 @@
 ﻿using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
+using RentHouseMVC.Helpers;
 using RentHouseMVC.Models;
 using RentHouseMVC.Models.ViewModels;
 
@@ -19,6 +20,8 @@ namespace RentHouseMVC.Areas.Admin.Controllers
                 TotalCategories = db.Categories.Count(),
                 PendingRequests = db.RentalRequests.Count(r => r.Status == RequestStatus.Pending),
                 TotalRequests = db.RentalRequests.Count(),
+                UnreadMessages = db.ContactMessages.Count(m => !m.IsRead),
+                Categories = db.GetCategorySummaries(),
                 // 5 yêu cầu mới nhất
                 LatestRequests = db.RentalRequests
                     .Include(r => r.House)
@@ -35,6 +38,14 @@ namespace RentHouseMVC.Areas.Admin.Controllers
         public ActionResult PendingCount()
         {
             int count = db.RentalRequests.Count(r => r.Status == RequestStatus.Pending);
+            return Content(count.ToString());
+        }
+
+        // Child action: số tin nhắn liên hệ chưa đọc, hiển thị trên menu bên trái (_AdminLayout)
+        [ChildActionOnly]
+        public ActionResult UnreadCount()
+        {
+            int count = db.ContactMessages.Count(m => !m.IsRead);
             return Content(count.ToString());
         }
     }

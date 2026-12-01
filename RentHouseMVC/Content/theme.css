@@ -392,6 +392,11 @@ summary:focus-visible,
     display: none;
 }
 
+/* Chỉ có lỗi của từng ô (đã hiện dưới ô nhập) thì MVC vẫn sinh khối tóm tắt rỗng – ẩn đi */
+.validation-summary-errors:not(:has(li:not([style*="display:none"]))) {
+    display: none;
+}
+
 /* ---------- Thông báo ---------- */
 .alert {
     --bs-alert-padding-x: 1rem;

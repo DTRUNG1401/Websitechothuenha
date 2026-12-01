@@ -2,11 +2,18 @@
 @{
     var house = Model.House;
     ViewBag.Title = house.Title;
-    string requestSuccess = TempData["RequestSuccess"] as string;
+    int? requestCode = TempData["RequestCode"] as int?;
+    string requestPhone = TempData["RequestPhone"] as string;
     bool hasFormError = !ViewData.ModelState.IsValid;
     bool rented = house.Status != HouseStatus.Available;
     // Thời điểm sớm nhất được chọn trên ô ngày giờ (định dạng của input datetime-local)
     string minViewingDate = DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    // Thư viện ảnh: không có ảnh thì hiện ảnh placeholder
+    var photos = Model.Photos ?? new List<string>();
+    string mainPhoto = photos.Count > 0 ? Url.HouseImage(photos[0]) : Url.HouseImage(null);
+    // Bản đồ: tìm theo địa chỉ đầy đủ trên Google Maps (không cần API key)
+    string fullAddress = house.Address + ", " + house.District + ", TP. Hồ Chí Minh";
+    string mapQuery = Url.Encode(fullAddress);
 }
 
 <div class="container pt-3">
@@ -23,17 +30,44 @@
     <div class="row g-4 g-lg-5">
         <!-- ===== THÔNG TIN NHÀ ===== -->
         <div class="col-lg-8">
-            <figure class="detail-photo">
-                <img src="@Url.HouseImage(house.Image)" alt="@house.Title" />
-                @if (rented)
+            <div class="gallery" data-gallery>
+                <figure class="detail-photo">
+                    <img src="@mainPhoto" alt="@house.Title" data-gallery-main />
+                    @if (rented)
+                    {
+                        <span class="listing-flag">@house.Status</span>
+                    }
+                    @if (photos.Count > 1)
+                    {
+                        <button type="button" class="gallery-nav gallery-prev" data-gallery-step="-1" aria-label="Ảnh trước"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                        <button type="button" class="gallery-nav gallery-next" data-gallery-step="1" aria-label="Ảnh sau"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                        <span class="gallery-counter" data-gallery-counter aria-live="polite">1 / @photos.Count</span>
+                    }
+                </figure>
+                @if (photos.Count > 1)
                 {
-                    <span class="listing-flag">@house.Status</span>
+                    <div class="gallery-thumbs" role="group" aria-label="Ảnh của nhà (@photos.Count ảnh)">
+                        @for (int i = 0; i < photos.Count; i++)
+                        {
+                            string src = Url.HouseImage(photos[i]);
+                            <button type="button" class="gallery-thumb @(i == 0 ? "active" : "")" data-gallery-src="@src"
+                                    aria-pressed="@(i == 0 ? "true" : "false")" aria-label="Xem ảnh @(i + 1) / @photos.Count">
+                                <img src="@src" alt="" loading="lazy" />
+                            </button>
+                        }
+                    </div>
                 }
-            </figure>
+            </div>
 
             <header class="detail-head">
                 <h1>@house.Title</h1>
-                <p class="detail-address"><i class="bi bi-geo-alt" aria-hidden="true"></i>@house.Address, @house.District, TP. Hồ Chí Minh</p>
+                <p class="detail-address"><i class="bi bi-geo-alt" aria-hidden="true"></i>@fullAddress</p>
+                <div class="detail-tools">
+                    <button type="button" class="btn btn-outline-secondary btn-sm save-button" data-save-house="@house.HouseId" aria-pressed="false">
+                        <i class="bi bi-heart" aria-hidden="true"></i> <span data-save-label>Lưu nhà</span>
+                    </button>
+                    <a href="#vi-tri" class="btn btn-outline-secondary btn-sm"><i class="bi bi-map" aria-hidden="true"></i> Xem bản đồ</a>
+                </div>
             </header>
 
             <ul class="detail-facts">
@@ -68,6 +102,18 @@
                     <div class="detail-description">@house.Description</div>
                 }
             </section>
+
+            <section class="detail-section" id="vi-tri" aria-labelledby="map-title">
+                <h2 id="map-title">Vị trí</h2>
+                <div class="map-frame">
+                    <iframe src="https://maps.google.com/maps?q=@mapQuery&amp;hl=vi&amp;z=16&amp;output=embed"
+                            title="Bản đồ vị trí: @fullAddress" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <p class="map-note">
+                    Vị trí tìm theo địa chỉ nên có thể lệch vài chục mét.
+                    <a href="https://www.google.com/maps/search/?api=1&amp;query=@mapQuery" target="_blank" rel="noopener">Mở trong Google Maps</a>
+                </p>
+            </section>
         </div>
 
         <!-- ===== HỘP ĐẶT LỊCH XEM NHÀ ===== -->
@@ -78,9 +124,13 @@
                     <p class="booking-sub">@DisplayHelper.FormatAcreage(house.Acreage) · @house.Bedrooms PN · @house.District</p>
                     <hr class="booking-divider" />
 
-                    @if (!string.IsNullOrEmpty(requestSuccess))
+                    @if (requestCode.HasValue)
                     {
-                        <div class="alert alert-success" role="status">@requestSuccess</div>
+                        <div class="alert alert-success" role="status">
+                            <strong>Đã gửi yêu cầu.</strong> Mã lịch hẹn của bạn là <strong>#@requestCode</strong>.
+                            Chúng tôi sẽ gọi số @requestPhone để xác nhận.
+                            <a href="@Url.Action("Lookup", "Booking", new { code = requestCode })" class="alert-link d-block mt-1">Tra cứu hoặc hủy lịch hẹn</a>
+                        </div>
                     }
 
                     @if (Model.CanRequest)
@@ -134,7 +184,10 @@
                         <a href="@Url.Action("Search", "House", new { catId = house.CatId, onlyAvailable = "true" })" class="btn btn-outline-primary w-100">Xem nhà còn trống</a>
                     }
 
-                    <p class="booking-help">Cần hỗ trợ? Gọi 1900 6868 (8:00 – 21:00).</p>
+                    <p class="booking-help">
+                        Cần hỗ trợ? Gọi 1900 6868 (8:00 – 21:00).<br />
+                        Đã đặt lịch? <a href="@Url.Action("Lookup", "Booking")">Tra cứu lịch hẹn</a>
+                    </p>
                 </aside>
             </div>
         </div>

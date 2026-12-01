@@ -8,14 +8,14 @@
 <nav aria-label="Lọc theo trạng thái">
     <ul class="status-tabs">
         <li>
-            <a href="@Url.Action("Index", new { status = "" })" class="@(Model.Status == null ? "active" : "")" aria-current="@(Model.Status == null ? "page" : null)">
+            <a href="@Url.Action("Index", new { status = "", keyword = Model.Keyword })" class="@(Model.Status == null ? "active" : "")" aria-current="@(Model.Status == null ? "page" : null)">
                 Tất cả <span class="count">@Model.TotalCount</span>
             </a>
         </li>
         @foreach (var s in RequestStatus.All)
         {
             <li>
-                <a href="@Url.Action("Index", new { status = s })" class="@(Model.Status == s ? "active" : "")" aria-current="@(Model.Status == s ? "page" : null)">
+                <a href="@Url.Action("Index", new { status = s, keyword = Model.Keyword })" class="@(Model.Status == s ? "active" : "")" aria-current="@(Model.Status == s ? "page" : null)">
                     @s <span class="count">@Model.CountOf(s)</span>
                 </a>
             </li>
@@ -26,7 +26,26 @@
 <div class="card admin-card">
     <div class="card-header">
         <span>@(Model.Status == null ? "Tất cả yêu cầu" : "Yêu cầu " + Model.Status.ToLower()) <span class="header-note">(@Model.Requests.TotalItemCount)</span></span>
+        <a href="@Url.Action("Export", new { status = Model.Status, keyword = Model.Keyword })" class="btn btn-outline-secondary btn-sm">Xuất Excel</a>
     </div>
+
+    <!-- Tìm theo khách hàng -->
+    <form action="@Url.Action("Index")" method="get" class="admin-filter">
+        <input type="hidden" name="status" value="@Model.Status" />
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6 col-lg-5">
+                <label for="keyword" class="form-label">Tìm yêu cầu</label>
+                <input type="search" id="keyword" name="keyword" value="@Model.Keyword" class="form-control form-control-sm" placeholder="Tên, số điện thoại, email hoặc mã (#13)" maxlength="100" />
+            </div>
+            <div class="col-md-6 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm">Tìm</button>
+                @if (Model.Keyword != null)
+                {
+                    <a href="@Url.Action("Index", new { status = Model.Status })" class="btn btn-outline-secondary btn-sm">Xóa tìm kiếm</a>
+                }
+            </div>
+        </div>
+    </form>
     <div class="table-responsive">
         <table class="table table-hover table-admin">
             <thead>
@@ -93,7 +112,7 @@
     {
         <div class="card-footer pb-3">
             @Html.Partial("_Pager", new PagerModel(Model.Requests.PageNumber, Model.Requests.PageCount,
-                p => Url.Action("Index", new { status = Model.Status, page = p })))
+                p => Url.Action("Index", new { status = Model.Status, keyword = Model.Keyword, page = p })))
         </div>
     }
 </div>

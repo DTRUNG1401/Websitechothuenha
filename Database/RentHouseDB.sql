@@ -112,6 +112,45 @@ CREATE TABLE dbo.Account
 );
 GO
 
+/* ---------------------------------------------------------------------
+   5. Bảng HouseImage - Ảnh khác của nhà (thư viện ảnh ở trang chi tiết)
+      Ảnh đại diện vẫn nằm ở cột House.Image.
+      Xóa nhà => xóa luôn các ảnh của nhà đó (ON DELETE CASCADE)
+   --------------------------------------------------------------------- */
+CREATE TABLE dbo.HouseImage
+(
+    ImageId     INT            IDENTITY(1,1) NOT NULL,
+    HouseId     INT            NOT NULL,
+    FileName    NVARCHAR(255)  NOT NULL,
+    SortOrder   INT            NOT NULL CONSTRAINT DF_HouseImage_SortOrder DEFAULT (0),
+
+    CONSTRAINT PK_HouseImage PRIMARY KEY (ImageId),
+    CONSTRAINT FK_HouseImage_House FOREIGN KEY (HouseId)
+        REFERENCES dbo.House (HouseId) ON DELETE CASCADE
+);
+GO
+
+CREATE NONCLUSTERED INDEX IX_HouseImage_HouseId ON dbo.HouseImage (HouseId);
+GO
+
+/* ---------------------------------------------------------------------
+   6. Bảng ContactMessage - Tin nhắn khách gửi từ trang Liên hệ
+   --------------------------------------------------------------------- */
+CREATE TABLE dbo.ContactMessage
+(
+    MessageId   INT            IDENTITY(1,1) NOT NULL,
+    FullName    NVARCHAR(100)  NOT NULL,
+    Phone       VARCHAR(15)    NOT NULL,
+    Email       NVARCHAR(100)  NULL,
+    Subject     NVARCHAR(100)  NOT NULL,
+    Content     NVARCHAR(1000) NOT NULL,
+    IsRead      BIT            NOT NULL CONSTRAINT DF_ContactMessage_IsRead DEFAULT (0),
+    CreatedDate DATETIME       NOT NULL CONSTRAINT DF_ContactMessage_CreatedDate DEFAULT (GETDATE()),
+
+    CONSTRAINT PK_ContactMessage PRIMARY KEY (MessageId)
+);
+GO
+
 /* =====================================================================
    DỮ LIỆU MẪU
    ===================================================================== */
@@ -252,9 +291,33 @@ INSERT INTO dbo.Account (Username, Password, FullName) VALUES
 (N'admin', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Quản trị viên');
 GO
 
+/* ---- Ảnh khác của nhà (thư viện ảnh) ---- */
+INSERT INTO dbo.HouseImage (HouseId, FileName, SortOrder) VALUES
+(1, N'mau-01-2.jpg', 1),
+(1, N'mau-01-3.jpg', 2),
+(7, N'mau-07-2.jpg', 1),
+(7, N'mau-07-3.jpg', 2),
+(10, N'mau-10-2.jpg', 1);
+GO
+
+/* ---- Tin nhắn liên hệ (2 chưa đọc, 1 đã đọc) ---- */
+INSERT INTO dbo.ContactMessage (FullName, Phone, Email, Subject, Content, IsRead, CreatedDate) VALUES
+(N'Đặng Thu Trang', '0909111222', N'trang.dang@example.com', N'Ký gửi nhà cho thuê',
+    N'Tôi có căn hộ 2 phòng ngủ ở Quận 7 muốn cho thuê, nhờ RentHouse đăng tin giúp. Xin gọi lại cho tôi sau 17:00.',
+    0, DATEADD(HOUR, -4, GETDATE())),
+(N'Bùi Quốc Khánh', '0938777666', NULL, N'Hỏi thông tin nhà',
+    N'Có phòng trọ nào gần Đại học Bách khoa, giá dưới 3 triệu không ạ?',
+    0, DATEADD(DAY, -1, GETDATE())),
+(N'Lý Mỹ Duyên', '0965432100', N'duyen.ly@example.com', N'Góp ý',
+    N'Website dễ dùng. Mong có thêm bộ lọc nhà cho nuôi thú cưng.',
+    1, DATEADD(DAY, -6, GETDATE()));
+GO
+
 /* ---- Kiểm tra nhanh ---- */
 SELECT N'Category' AS [Bảng], COUNT(*) AS [Số dòng] FROM dbo.Category
 UNION ALL SELECT N'House', COUNT(*) FROM dbo.House
 UNION ALL SELECT N'RentalRequest', COUNT(*) FROM dbo.RentalRequest
-UNION ALL SELECT N'Account', COUNT(*) FROM dbo.Account;
+UNION ALL SELECT N'Account', COUNT(*) FROM dbo.Account
+UNION ALL SELECT N'HouseImage', COUNT(*) FROM dbo.HouseImage
+UNION ALL SELECT N'ContactMessage', COUNT(*) FROM dbo.ContactMessage;
 GO

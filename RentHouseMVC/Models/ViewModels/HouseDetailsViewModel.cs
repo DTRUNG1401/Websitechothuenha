@@ -9,6 +9,9 @@ namespace RentHouseMVC.Models.ViewModels
     {
         public House House { get; set; }
 
+        // Thư viện ảnh: ảnh đại diện + các ảnh khác (chỉ gồm file còn tồn tại); rỗng = chưa có ảnh
+        public List<string> Photos { get; set; }
+
         // Các nhà cùng loại
         public List<House> RelatedHouses { get; set; }
 

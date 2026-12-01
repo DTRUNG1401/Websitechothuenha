@@ -442,6 +442,93 @@
 
 .note-text {
     white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Ảnh khác của nhà (thư viện ảnh) ---------- */
+.extra-images {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.extra-image {
+    position: relative;
+    display: block;
+    margin: 0;
+    cursor: pointer;
+}
+
+.extra-image img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--rh-gray-200);
+    border-radius: 6px;
+    background: var(--rh-gray-100);
+}
+
+.extra-image-delete {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    margin-top: .25rem;
+    font-size: .8125rem;
+    color: var(--rh-gray-700);
+}
+
+.extra-image-delete .form-check-input {
+    margin: 0;
+}
+
+/* Ảnh được đánh dấu xóa: làm mờ */
+.extra-image:has(.form-check-input:checked) img {
+    opacity: .4;
+    border-color: var(--rh-danger-border);
+}
+
+.extra-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.extra-preview:not(:empty) {
+    margin-top: .75rem;
+}
+
+.extra-preview img {
+    width: 72px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--rh-gray-200);
+    border-radius: 4px;
+}
+
+/* ---------- Tin nhắn liên hệ ---------- */
+.row-unread td {
+    font-weight: 600;
+}
+
+.row-unread .cell-sub {
+    font-weight: 500;
+}
+
+.msg-subject {
+    font-weight: 600;
+    color: var(--rh-ink);
+}
+
+.unread-dot {
+    display: inline-block;
+    width: .5rem;
+    height: .5rem;
+    margin-right: .375rem;
+    border-radius: 50%;
+    background: var(--rh-navy);
+    vertical-align: middle;
 }
 
 /* ---------- Trang đăng nhập ---------- */

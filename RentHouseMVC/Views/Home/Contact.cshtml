@@ -1,5 +1,7 @@
-﻿@{
+﻿@model RentHouseMVC.Models.ViewModels.ContactFormModel
+@{
     ViewBag.Title = "Liên hệ";
+    bool hasFormError = !ViewData.ModelState.IsValid;
 }
 
 <div class="page-head">
@@ -11,14 +13,14 @@
             </ol>
         </nav>
         <h1>Liên hệ</h1>
-        <p class="page-head-lead">Gọi điện hoặc gửi email trong giờ làm việc. Muốn xem một căn cụ thể, hãy đặt lịch ngay trên trang của căn đó.</p>
+        <p class="page-head-lead">Gọi điện, gửi email hoặc để lại tin nhắn bên dưới. Muốn xem một căn cụ thể, hãy đặt lịch ngay trên trang của căn đó.</p>
     </div>
 </div>
 
 <div class="container section">
     <div class="row g-4">
-        <div class="col-lg-5">
-            <div class="panel h-100">
+        <div class="col-lg-5 d-flex flex-column gap-4">
+            <div class="panel">
                 <h2>Văn phòng RentHouse</h2>
                 <dl class="fact-list">
                     <div><dt>Địa chỉ</dt><dd>273 An Dương Vương, Phường 3, Quận 5</dd></div>
@@ -28,17 +30,64 @@
                     <div><dt>Giờ làm việc</dt><dd>8:00 – 21:00, cả tuần</dd></div>
                 </dl>
             </div>
-        </div>
-        <div class="col-lg-7">
-            <div class="panel h-100">
+            <div class="panel">
                 <h2>Đặt lịch xem nhà</h2>
                 <ol class="steps">
                     <li>Tìm căn phù hợp ở trang <a href="@Url.Action("Search", "House")">Tìm kiếm</a>.</li>
                     <li>Mở trang chi tiết, điền họ tên, số điện thoại và giờ muốn xem.</li>
                     <li>Nhân viên gọi lại để xác nhận lịch hẹn, thường trong 2–4 giờ làm việc.</li>
+                    <li>Theo dõi hoặc tự hủy lịch ở trang <a href="@Url.Action("Lookup", "Booking")">Tra cứu lịch hẹn</a>.</li>
                 </ol>
-                <a href="@Url.Action("Search", "House", new { onlyAvailable = "true" })" class="btn btn-primary">Xem nhà còn trống</a>
+                <a href="@Url.Action("Search", "House", new { onlyAvailable = "true" })" class="btn btn-outline-primary">Xem nhà còn trống</a>
             </div>
+        </div>
+        <div class="col-lg-7">
+            <section class="panel h-100" id="gui-tin-nhan" aria-labelledby="contact-form-title">
+                <h2 id="contact-form-title">Gửi tin nhắn cho chúng tôi</h2>
+                <p class="small text-muted">Hỏi thêm về một căn nhà, ký gửi nhà cho thuê hoặc góp ý cho website. Chúng tôi trả lời trong giờ làm việc.</p>
+
+                @using (Html.BeginForm("Contact", "Home", FormMethod.Post, new { novalidate = "novalidate", id = "contactForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "")
+
+                    @* Ô chống spam: ẩn với người dùng và trình đọc màn hình, bot tự điền sẽ bị bỏ qua *@
+                    <div class="hp-field" aria-hidden="true">
+                        <label for="Website">Website</label>
+                        <input type="text" id="Website" name="Website" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.FullName, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                            @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", maxlength = "100", autocomplete = "name" })
+                            @Html.ValidationMessageFor(m => m.FullName)
+                        </div>
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.Phone, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", type = "tel", maxlength = "15", placeholder = "VD: 0901234567", autocomplete = "tel" })
+                            @Html.ValidationMessageFor(m => m.Phone)
+                        </div>
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.Email, new { @class = "form-label" }) <span class="text-muted fw-normal small">(không bắt buộc)</span>
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", maxlength = "100", autocomplete = "email", data_msg_email = "Email không hợp lệ" })
+                            @Html.ValidationMessageFor(m => m.Email)
+                        </div>
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.Subject, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                            @Html.DropDownListFor(m => m.Subject, new SelectList(ContactSubjects.All, Model.Subject), "Chọn chủ đề", new { @class = "form-select" })
+                            @Html.ValidationMessageFor(m => m.Subject)
+                        </div>
+                        <div class="col-12">
+                            @Html.LabelFor(m => m.Content, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                            @Html.TextAreaFor(m => m.Content, new { @class = "form-control", rows = 5, maxlength = "1000", placeholder = "VD: Tôi muốn thuê phòng gần Đại học Sài Gòn, giá dưới 4 triệu" })
+                            @Html.ValidationMessageFor(m => m.Content)
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-accent mt-4">Gửi tin nhắn</button>
+                }
+            </section>
         </div>
     </div>
 
@@ -76,3 +125,14 @@
         </div>
     </div>
 </div>
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+    @if (hasFormError)
+    {
+        <script>
+            // Có lỗi nhập liệu: cuộn tới form gửi tin nhắn
+            document.getElementById('gui-tin-nhan').scrollIntoView();
+        </script>
+    }
+}

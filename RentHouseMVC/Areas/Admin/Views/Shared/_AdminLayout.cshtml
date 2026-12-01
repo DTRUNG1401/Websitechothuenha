@@ -4,7 +4,10 @@
     string actionName = (ViewContext.RouteData.Values["action"] as string) ?? string.Empty;
     string pendingCount = Html.Action("PendingCount", "Dashboard", new { area = "Admin" }).ToString();
     bool hasPending = !string.IsNullOrEmpty(pendingCount) && pendingCount != "0";
+    string unreadCount = Html.Action("UnreadCount", "Dashboard", new { area = "Admin" }).ToString();
+    bool hasUnread = !string.IsNullOrEmpty(unreadCount) && unreadCount != "0";
     bool isPassword = controllerName == "Account" && actionName == "ChangePassword";
+    bool isAccounts = controllerName == "Account" && !isPassword;
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -48,8 +51,16 @@
                                 <span class="nav-count" title="Yêu cầu chờ duyệt">@pendingCount</span>
                             }
                         </a>
+                        <a class="nav-link @(controllerName == "ContactMessage" ? "active" : "")" href="@Url.Action("Index", "ContactMessage", new { area = "Admin" })" aria-current="@(controllerName == "ContactMessage" ? "page" : null)">
+                            <span>Tin nhắn liên hệ</span>
+                            @if (hasUnread)
+                            {
+                                <span class="nav-count" title="Tin nhắn chưa đọc">@unreadCount</span>
+                            }
+                        </a>
 
                         <div class="nav-label">Tài khoản</div>
+                        <a class="nav-link @(isAccounts ? "active" : "")" href="@Url.Action("Index", "Account", new { area = "Admin" })" aria-current="@(isAccounts ? "page" : null)">Tài khoản quản trị</a>
                         <a class="nav-link @(isPassword ? "active" : "")" href="@Url.Action("ChangePassword", "Account", new { area = "Admin" })" aria-current="@(isPassword ? "page" : null)">Đổi mật khẩu</a>
                     </nav>
                     <div class="sidebar-footer mt-auto">

@@ -2,6 +2,7 @@
 @*
     Thẻ nhà: ảnh 4:3, giá đặt trước, tiêu đề tối đa 2 dòng, một dòng thông số.
     Nhãn "Đã thuê" chỉ hiện khi nhà đã có người thuê. Cả thẻ bấm được (stretched-link).
+    Nút trái tim (data-save-house) lưu / bỏ lưu nhà – xử lý trong Scripts/site.js.
 *@
 @{
     bool rented = Model.Status != HouseStatus.Available;
@@ -13,6 +14,10 @@
         {
             <span class="listing-flag">@Model.Status</span>
         }
+        <button type="button" class="save-toggle" data-save-house="@Model.HouseId" aria-pressed="false" title="Lưu nhà">
+            <i class="bi bi-heart" aria-hidden="true"></i>
+            <span class="visually-hidden">Lưu nhà: @Model.Title</span>
+        </button>
     </div>
     <div class="listing-body">
         <p class="listing-price">@DisplayHelper.FormatMoney(Model.Price)<span>/tháng</span></p>

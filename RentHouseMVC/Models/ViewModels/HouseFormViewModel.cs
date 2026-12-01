@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Web;
 
 namespace RentHouseMVC.Models.ViewModels
@@ -58,6 +59,16 @@ namespace RentHouseMVC.Models.ViewModels
 
         [Display(Name = "Ảnh đại diện")]
         public HttpPostedFileBase ImageFile { get; set; }
+
+        // Thư viện ảnh: các ảnh khác đang có (khi sửa) – chỉ để hiển thị, không nhận từ form
+        public List<HouseImage> ExistingImages { get; set; }
+
+        // Mã các ảnh khác được đánh dấu "Xóa" trong form sửa
+        public int[] DeleteImageIds { get; set; }
+
+        // Ảnh khác tải lên thêm (chọn được nhiều file một lúc)
+        [Display(Name = "Thêm ảnh khác")]
+        public HttpPostedFileBase[] ExtraImageFiles { get; set; }
 
         public bool IsEdit
         {

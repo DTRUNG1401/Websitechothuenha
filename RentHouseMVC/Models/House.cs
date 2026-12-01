@@ -14,6 +14,7 @@ namespace RentHouseMVC.Models
         public House()
         {
             RentalRequests = new HashSet<RentalRequest>();
+            Images = new HashSet<HouseImage>();
         }
 
         [Key]
@@ -68,5 +69,8 @@ namespace RentHouseMVC.Models
 
         // Một nhà có nhiều yêu cầu thuê
         public virtual ICollection<RentalRequest> RentalRequests { get; set; }
+
+        // Một nhà có nhiều ảnh khác (thư viện ảnh)
+        public virtual ICollection<HouseImage> Images { get; set; }
     }
 }

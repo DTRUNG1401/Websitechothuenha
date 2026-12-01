@@ -26,6 +26,8 @@ namespace RentHouseMVC.Models
         public virtual DbSet<House> Houses { get; set; }
         public virtual DbSet<RentalRequest> RentalRequests { get; set; }
         public virtual DbSet<Account> Accounts { get; set; }
+        public virtual DbSet<HouseImage> HouseImages { get; set; }
+        public virtual DbSet<ContactMessage> ContactMessages { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -46,6 +48,13 @@ namespace RentHouseMVC.Models
                 .HasForeignKey(r => r.HouseId)
                 .WillCascadeOnDelete(true);
 
+            // House (1) - (n) HouseImage, FK_HouseImage_House: xóa nhà thì xóa luôn ảnh khác
+            modelBuilder.Entity<House>()
+                .HasMany(h => h.Images)
+                .WithRequired(i => i.House)
+                .HasForeignKey(i => i.HouseId)
+                .WillCascadeOnDelete(true);
+
             // Khớp kiểu dữ liệu với script SQL
             modelBuilder.Entity<House>()
                 .Property(h => h.Price)
@@ -58,6 +67,10 @@ namespace RentHouseMVC.Models
             modelBuilder.Entity<Account>()
                 .Property(a => a.Password)
                 .IsUnicode(false);   // varchar(64)
+
+            modelBuilder.Entity<ContactMessage>()
+                .Property(m => m.Phone)
+                .IsUnicode(false);   // varchar(15)
         }
     }
 }

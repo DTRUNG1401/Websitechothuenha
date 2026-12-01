@@ -90,6 +90,43 @@
                 @Html.ValidationMessageFor(m => m.ImageFile)
             </div>
         </div>
+
+        <div class="card admin-card mt-4">
+            <div class="card-body p-4">
+                <h2 class="form-section-title">Ảnh khác <span class="header-note">(tối đa @ImageHelper.MaxExtraImages ảnh)</span></h2>
+                @if (Model.ExistingImages != null && Model.ExistingImages.Count > 0)
+                {
+                    <p class="form-text mt-0">Đánh dấu ảnh muốn xóa rồi bấm "Lưu thay đổi".</p>
+                    <div class="extra-images">
+                        @foreach (var img in Model.ExistingImages)
+                        {
+                            bool marked = Model.DeleteImageIds != null && Model.DeleteImageIds.Contains(img.ImageId);
+                            <label class="extra-image">
+                                <img src="@Url.HouseImage(img.FileName)" alt="Ảnh khác số @img.SortOrder" loading="lazy" />
+                                <span class="extra-image-delete">
+                                    <input type="checkbox" class="form-check-input" name="DeleteImageIds" value="@img.ImageId" checked="@marked" />
+                                    Xóa
+                                </span>
+                            </label>
+                        }
+                    </div>
+                }
+                else if (Model.IsEdit)
+                {
+                    <p class="form-text mt-0">Nhà chưa có ảnh khác.</p>
+                }
+
+                <label for="ExtraImageFiles" class="form-label">Thêm ảnh</label>
+                <input type="file" id="ExtraImageFiles" name="ExtraImageFiles" class="form-control" multiple
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                       data-max-size="@ImageHelper.MaxFileSize" data-max-count="@ImageHelper.MaxExtraImages" data-preview-list="#extraPreview"
+                       aria-describedby="extraImagesHelp" />
+                <div class="form-text" id="extraImagesHelp">Chọn được nhiều ảnh một lúc (giữ Ctrl). Mỗi ảnh JPG, PNG hoặc WEBP dưới 2MB. Ảnh hiện ở trang chi tiết nhà, sau ảnh đại diện.</div>
+                <div class="extra-preview" id="extraPreview" aria-live="polite"></div>
+                <span class="field-validation-error" id="ExtraImageFiles-client-error" role="alert"></span>
+                @Html.ValidationMessageFor(m => m.ExtraImageFiles)
+            </div>
+        </div>
     </div>
 </div>
 

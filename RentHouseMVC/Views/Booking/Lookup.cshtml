@@ -1,0 +1,114 @@
+﻿@model RentHouseMVC.Models.ViewModels.BookingLookupViewModel
+@{
+    ViewBag.Title = "Tra cứu lịch hẹn";
+    var r = Model.Result;
+    string statusNote = null;
+    if (r != null)
+    {
+        statusNote = r.Status == RequestStatus.Pending
+            ? "Nhân viên sẽ gọi lại để xác nhận giờ hẹn, thường trong 2–4 giờ làm việc."
+            : r.Status == RequestStatus.Approved
+                ? "Lịch hẹn đã được xác nhận. Bạn vui lòng đến đúng giờ; cần đổi lịch hãy gọi 1900 6868."
+                : "Lịch hẹn đã hủy. Bạn có thể đặt lịch mới ở trang chi tiết nhà.";
+    }
+}
+
+<div class="page-head">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Tra cứu lịch hẹn</li>
+            </ol>
+        </nav>
+        <h1>Tra cứu lịch hẹn</h1>
+        <p class="page-head-lead">Nhập mã lịch hẹn (hiện ngay sau khi bạn đặt lịch) và số điện thoại đã dùng để xem tình trạng hoặc tự hủy lịch.</p>
+    </div>
+</div>
+
+<div class="container section pt-4">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="panel">
+                <h2>Thông tin tra cứu</h2>
+                @using (Html.BeginForm("Lookup", "Booking", FormMethod.Post, new { novalidate = "novalidate" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "")
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Code, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                        <div class="input-group">
+                            <span class="input-group-text">#</span>
+                            @Html.TextBoxFor(m => m.Code, new { @class = "form-control", type = "number", min = "1", placeholder = "VD: 13", inputmode = "numeric" })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Code)
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Phone, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", type = "tel", maxlength = "15", placeholder = "VD: 0901234567", autocomplete = "tel" })
+                        @Html.ValidationMessageFor(m => m.Phone)
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Tra cứu</button>
+                }
+                <p class="small text-muted mt-3 mb-0">Quên mã lịch hẹn? Gọi 1900 6868, nhân viên tra theo số điện thoại giúp bạn.</p>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            @if (r == null)
+            {
+                <div class="empty-state h-100 d-flex flex-column justify-content-center">
+                    <h2>Kết quả tra cứu hiện ở đây</h2>
+                    <p class="mb-0">Chưa đặt lịch? Tìm nhà phù hợp rồi đặt lịch ngay trên trang chi tiết của căn đó.</p>
+                </div>
+            }
+            else
+            {
+                <section class="panel" aria-labelledby="result-title">
+                    <div class="lookup-head">
+                        <h2 id="result-title">Lịch hẹn #@r.RequestId</h2>
+                        @Html.Partial("_RequestStatus", r.Status)
+                    </div>
+                    <p class="text-muted">@statusNote</p>
+
+                    <a class="lookup-house" href="@Url.Action("Details", "House", new { id = r.HouseId })">
+                        <img src="@Url.HouseImage(r.House.Image)" alt="" />
+                        <span>
+                            <strong>@r.House.Title</strong>
+                            <span class="d-block small text-muted">@r.House.Address, @r.House.District</span>
+                        </span>
+                    </a>
+
+                    <dl class="fact-list">
+                        <div><dt>Giờ hẹn xem nhà</dt><dd>@DisplayHelper.FormatDateTime(r.ViewingDate)</dd></div>
+                        <div><dt>Người đặt</dt><dd>@r.CustomerName</dd></div>
+                        <div><dt>Số điện thoại</dt><dd>@r.CustomerPhone</dd></div>
+                        <div><dt>Gửi lúc</dt><dd>@DisplayHelper.FormatDateTime(r.CreatedDate)</dd></div>
+                        @if (!string.IsNullOrWhiteSpace(r.Note))
+                        {
+                            <div><dt>Lời nhắn</dt><dd class="text-break">@r.Note</dd></div>
+                        }
+                    </dl>
+
+                    @if (Model.CanCancel)
+                    {
+                        using (Html.BeginForm("Cancel", "Booking", FormMethod.Post, new { @class = "mt-3", data_confirm = "Hủy lịch hẹn #" + r.RequestId + "?" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="code" value="@r.RequestId" />
+                            <input type="hidden" name="phone" value="@Model.Phone" />
+                            <button type="submit" class="btn btn-outline-danger">Hủy lịch hẹn này</button>
+                        }
+                    }
+                </section>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

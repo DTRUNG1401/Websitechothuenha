@@ -15,8 +15,23 @@ namespace RentHouseMVC.Helpers
         public const string UploadFolder = "~/Content/images/houses/";
         public const string Placeholder = "~/Content/images/no-image.svg";
         public const int MaxFileSize = 2 * 1024 * 1024; // 2MB
+        public const int MaxExtraImages = 10;            // Số ảnh khác tối đa của một nhà (thư viện ảnh)
 
         public static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
+
+        /// <summary>
+        /// File ảnh có tồn tại trong Content/images/houses không (dùng để bỏ qua ảnh đã mất khi hiện thư viện ảnh).
+        /// </summary>
+        public static bool Exists(string image)
+        {
+            string fileName = SafeFileName(image);
+            if (fileName == null)
+            {
+                return false;
+            }
+            string physicalPath = HostingEnvironment.MapPath(UploadFolder + fileName);
+            return physicalPath != null && File.Exists(physicalPath);
+        }
 
         /// <summary>
         /// Trả về URL ảnh của nhà; nếu chưa có ảnh hoặc file không tồn tại thì trả về ảnh placeholder.
@@ -85,7 +100,7 @@ namespace RentHouseMVC.Helpers
         }
 
         /// <summary>
-        /// Xóa ảnh đã upload. Không xóa ảnh mẫu (mau-*.svg) đi kèm project.
+        /// Xóa ảnh đã upload. Không xóa ảnh mẫu (mau-*.jpg) đi kèm project.
         /// </summary>
         public static void Delete(string image)
         {

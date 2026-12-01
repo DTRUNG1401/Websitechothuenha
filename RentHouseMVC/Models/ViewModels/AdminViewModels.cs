@@ -15,7 +15,22 @@ namespace RentHouseMVC.Models.ViewModels
         public int TotalCategories { get; set; }
         public int PendingRequests { get; set; }
         public int TotalRequests { get; set; }
+        public int UnreadMessages { get; set; }
         public List<RentalRequest> LatestRequests { get; set; }
+
+        // Số nhà và số nhà còn trống theo từng loại
+        public List<CategorySummary> Categories { get; set; }
+    }
+
+    /// <summary>
+    /// Danh sách tin nhắn liên hệ trong trang quản trị.
+    /// </summary>
+    public class AdminMessageListViewModel
+    {
+        public PagedList<ContactMessage> Messages { get; set; }
+        public bool OnlyUnread { get; set; }
+        public int TotalCount { get; set; }
+        public int UnreadCount { get; set; }
     }
 
     /// <summary>
@@ -37,6 +52,9 @@ namespace RentHouseMVC.Models.ViewModels
     {
         public PagedList<RentalRequest> Requests { get; set; }
         public string Status { get; set; }
+
+        // Tìm theo tên, số điện thoại, email khách hoặc mã yêu cầu
+        public string Keyword { get; set; }
         public int TotalCount { get; set; }
         public Dictionary<string, int> StatusCounts { get; set; }
 

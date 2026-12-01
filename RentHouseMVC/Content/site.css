@@ -64,6 +64,42 @@
     color: var(--rh-navy);
 }
 
+.header-tools {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.header-saved-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    font-size: .875rem;
+    font-weight: 500;
+    color: var(--rh-gray-700);
+}
+
+.header-saved-link:hover,
+.header-saved-link.active {
+    color: var(--rh-navy);
+}
+
+.saved-count {
+    min-width: 1.25rem;
+    padding: 0 .375rem;
+    border-radius: 999px;
+    background: var(--rh-navy);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    text-align: center;
+}
+
+.saved-count[hidden] {
+    display: none;
+}
+
 .navbar-toggler {
     padding: .5rem;
     border: 1px solid var(--rh-gray-300);
@@ -117,6 +153,15 @@
         border: 0;
         box-shadow: none;
         padding: 0 0 .5rem 1rem;
+    }
+
+    .header-tools {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .75rem;
+        padding-top: .75rem;
+        margin-top: .25rem;
+        border-top: 1px solid var(--rh-gray-200);
     }
 }
 
@@ -360,6 +405,42 @@
     font-size: .75rem;
     font-weight: 600;
     line-height: 1.5;
+}
+
+/* Nút lưu nhà (trái tim) ở góc phải ảnh */
+.save-toggle {
+    position: absolute;
+    top: .5rem;
+    right: .5rem;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--rh-gray-200);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--rh-gray-700);
+    font-size: 1rem;
+    line-height: 1;
+    transition: color .15s, border-color .15s;
+}
+
+.save-toggle:hover {
+    color: var(--rh-navy);
+    border-color: var(--rh-gray-300);
+}
+
+.save-toggle:focus-visible {
+    outline: 2px solid var(--rh-navy);
+    outline-offset: 2px;
+}
+
+.save-toggle.is-saved,
+.save-button.is-saved .bi {
+    color: var(--rh-danger);
 }
 
 .listing-body {
@@ -608,6 +689,136 @@
     font-size: .875rem;
 }
 
+/* Thư viện ảnh: ảnh lớn + hàng ảnh nhỏ bên dưới */
+.gallery {
+    margin-bottom: 1.5rem;
+}
+
+.gallery .detail-photo {
+    margin-bottom: .75rem;
+}
+
+.gallery-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-top: -1.25rem;
+    padding: 0;
+    border: 1px solid var(--rh-gray-200);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    color: var(--rh-ink);
+    font-size: 1.125rem;
+}
+
+.gallery-nav:hover {
+    background: #fff;
+    color: var(--rh-navy);
+}
+
+.gallery-nav:focus-visible {
+    outline: 2px solid var(--rh-navy);
+    outline-offset: 2px;
+}
+
+.gallery-prev {
+    left: .75rem;
+}
+
+.gallery-next {
+    right: .75rem;
+}
+
+.gallery-counter {
+    position: absolute;
+    right: .75rem;
+    bottom: .75rem;
+    padding: .125rem .5rem;
+    border-radius: 4px;
+    background: rgba(26, 31, 41, .75);
+    color: #fff;
+    font-size: .8125rem;
+    font-weight: 500;
+}
+
+.gallery-thumbs {
+    display: flex;
+    gap: .5rem;
+    overflow-x: auto;
+    padding-bottom: .25rem;
+}
+
+.gallery-thumb {
+    flex: 0 0 auto;
+    width: 96px;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: var(--rh-radius-sm);
+    background: var(--rh-gray-100);
+    opacity: .75;
+}
+
+.gallery-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gallery-thumb:hover,
+.gallery-thumb.active {
+    opacity: 1;
+}
+
+.gallery-thumb.active {
+    border-color: var(--rh-navy);
+}
+
+.gallery-thumb:focus-visible {
+    outline: 2px solid var(--rh-navy);
+    outline-offset: 2px;
+}
+
+.detail-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.25rem;
+}
+
+/* Bản đồ vị trí (Google Maps nhúng) */
+.map-frame {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--rh-gray-200);
+    border-radius: var(--rh-radius);
+    background: var(--rh-gray-100);
+}
+
+.map-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.map-note {
+    margin: .5rem 0 0;
+    font-size: .875rem;
+    color: var(--rh-gray-600);
+}
+
+#vi-tri {
+    scroll-margin-top: calc(var(--rh-header-h) + 1rem);
+}
+
 .detail-head h1 {
     margin-bottom: .5rem;
 }
@@ -784,6 +995,57 @@
     margin-top: .5rem;
 }
 
+/* Ô chống spam (honeypot) – đưa ra ngoài màn hình thay vì display:none để bot vẫn thấy */
+.hp-field {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+#gui-tin-nhan {
+    scroll-margin-top: calc(var(--rh-header-h) + 1rem);
+}
+
+/* Tra cứu lịch hẹn */
+.lookup-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .5rem;
+}
+
+.lookup-head h2 {
+    margin-bottom: 0;
+}
+
+.lookup-house {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: .75rem;
+    border: 1px solid var(--rh-gray-200);
+    border-radius: var(--rh-radius);
+    color: var(--rh-ink);
+}
+
+.lookup-house:hover {
+    border-color: var(--rh-gray-300);
+    color: var(--rh-navy);
+}
+
+.lookup-house img {
+    flex: 0 0 auto;
+    width: 96px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--rh-radius-sm);
+    background: var(--rh-gray-100);
+}
+
 /* ---------- Trang lỗi ---------- */
 .error-page {
     max-width: 560px;
@@ -852,6 +1114,16 @@
 @media (max-width: 575.98px) {
     .spec-list {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gallery-thumb {
+        width: 72px;
+    }
+
+    .gallery-nav {
+        width: 2.25rem;
+        height: 2.25rem;
+        margin-top: -1.125rem;
     }
 
     .booking-box {

@@ -13,31 +13,50 @@
         }
     });
 
-    // Kiểm tra ảnh ngay ở trình duyệt: đúng định dạng, dưới 2MB, xem trước ảnh
+    // Kiểm tra ảnh ngay ở trình duyệt: đúng định dạng, dưới 2MB, xem trước ảnh.
+    // Ô chọn nhiều ảnh (multiple, data-max-count): kiểm tra từng file và số lượng, xem trước dạng ảnh nhỏ.
     $(document).on('change', 'input[type=file][data-max-size]', function () {
         var input = this;
         var maxSize = parseInt($(input).attr('data-max-size'), 10);
+        var maxCount = parseInt($(input).attr('data-max-count'), 10);
         var $error = $('#' + input.id + '-client-error');
         var preview = $(input).attr('data-preview');
+        var $previewList = $($(input).attr('data-preview-list') || []);
         $error.text('');
+        $previewList.empty();
 
         if (!input.files || input.files.length === 0) {
             return;
         }
 
-        var file = input.files[0];
-        if (!/\.(jpe?g|png|webp)$/i.test(file.name)) {
-            $error.text('Chỉ nhận ảnh JPG, PNG hoặc WEBP.');
+        if (!isNaN(maxCount) && input.files.length > maxCount) {
+            $error.text('Chỉ chọn tối đa ' + maxCount + ' ảnh mỗi lần.');
             input.value = '';
             return;
         }
-        if (file.size > maxSize) {
-            $error.text('Ảnh phải nhỏ hơn 2MB (ảnh đã chọn: ' + (file.size / 1024 / 1024).toFixed(2) + 'MB).');
-            input.value = '';
+
+        for (var i = 0; i < input.files.length; i++) {
+            var file = input.files[i];
+            if (!/\.(jpe?g|png|webp)$/i.test(file.name)) {
+                $error.text(file.name + ': chỉ nhận ảnh JPG, PNG hoặc WEBP.');
+                input.value = '';
+                return;
+            }
+            if (file.size > maxSize) {
+                $error.text(file.name + ': ảnh phải nhỏ hơn 2MB (ảnh đã chọn: ' + (file.size / 1024 / 1024).toFixed(2) + 'MB).');
+                input.value = '';
+                return;
+            }
+        }
+
+        if (!window.URL || !window.URL.createObjectURL) {
             return;
         }
-        if (preview && window.URL && window.URL.createObjectURL) {
-            $(preview).attr('src', window.URL.createObjectURL(file));
+        if (preview) {
+            $(preview).attr('src', window.URL.createObjectURL(input.files[0]));
+        }
+        for (var j = 0; j < input.files.length && $previewList.length; j++) {
+            $('<img>', { src: window.URL.createObjectURL(input.files[j]), alt: input.files[j].name }).appendTo($previewList);
         }
     });
 

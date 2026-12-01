@@ -9,66 +9,107 @@
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-sm-4">
+    <div class="col-sm-6 col-xl-3">
         <div class="stat-box">
             <div class="stat-label">Tổng số nhà</div>
             <div class="stat-value">@Model.TotalHouses</div>
             <div class="stat-note">Thuộc @Model.TotalCategories loại nhà</div>
         </div>
     </div>
-    <div class="col-sm-4">
+    <div class="col-sm-6 col-xl-3">
         <div class="stat-box">
             <div class="stat-label">Nhà còn trống</div>
             <div class="stat-value">@Model.AvailableHouses</div>
             <div class="stat-note">@Model.RentedHouses nhà đã cho thuê</div>
         </div>
     </div>
-    <div class="col-sm-4">
+    <div class="col-sm-6 col-xl-3">
         <div class="stat-box">
             <div class="stat-label">Yêu cầu chờ duyệt</div>
             <div class="stat-value">@Model.PendingRequests</div>
             <div class="stat-note"><a href="@Url.Action("Index", "RentalRequest", new { status = RequestStatus.Pending })">Xem danh sách</a></div>
         </div>
     </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-box">
+            <div class="stat-label">Tin nhắn chưa đọc</div>
+            <div class="stat-value">@Model.UnreadMessages</div>
+            <div class="stat-note"><a href="@Url.Action("Index", "ContactMessage", new { unread = true })">Xem tin nhắn</a></div>
+        </div>
+    </div>
 </div>
 
-<div class="card admin-card">
-    <div class="card-header">
-        <span>Yêu cầu mới nhất <span class="header-note">(tổng @Model.TotalRequests yêu cầu)</span></span>
-        <a href="@Url.Action("Index", "RentalRequest")" class="btn btn-outline-secondary btn-sm">Xem tất cả</a>
-    </div>
-    @if (Model.LatestRequests.Count == 0)
-    {
-        <div class="card-body text-muted">Chưa có yêu cầu nào.</div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-hover table-admin">
-                <thead>
-                    <tr>
-                        <th scope="col">Mã</th>
-                        <th scope="col">Khách hàng</th>
-                        <th scope="col">Điện thoại</th>
-                        <th scope="col">Nhà</th>
-                        <th scope="col">Hẹn xem</th>
-                        <th scope="col">Trạng thái</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var r in Model.LatestRequests)
-                    {
-                        <tr>
-                            <td><a href="@Url.Action("Details", "RentalRequest", new { id = r.RequestId })">#@r.RequestId</a></td>
-                            <td class="cell-title text-nowrap">@r.CustomerName</td>
-                            <td class="text-nowrap">@r.CustomerPhone</td>
-                            <td class="text-truncate" style="max-width: 260px;" title="@r.House.Title">@r.House.Title</td>
-                            <td class="text-nowrap">@DisplayHelper.FormatDateTime(r.ViewingDate)</td>
-                            <td>@Html.Partial("_RequestStatus", r.Status)</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+<div class="row g-4">
+    <div class="col-xxl-8">
+        <div class="card admin-card">
+            <div class="card-header">
+                <span>Yêu cầu mới nhất <span class="header-note">(tổng @Model.TotalRequests yêu cầu)</span></span>
+                <a href="@Url.Action("Index", "RentalRequest")" class="btn btn-outline-secondary btn-sm">Xem tất cả</a>
+            </div>
+            @if (Model.LatestRequests.Count == 0)
+            {
+                <div class="card-body text-muted">Chưa có yêu cầu nào.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-admin">
+                        <thead>
+                            <tr>
+                                <th scope="col">Mã</th>
+                                <th scope="col">Khách hàng</th>
+                                <th scope="col">Điện thoại</th>
+                                <th scope="col">Nhà</th>
+                                <th scope="col">Hẹn xem</th>
+                                <th scope="col">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model.LatestRequests)
+                            {
+                                <tr>
+                                    <td><a href="@Url.Action("Details", "RentalRequest", new { id = r.RequestId })">#@r.RequestId</a></td>
+                                    <td class="cell-title text-nowrap">@r.CustomerName</td>
+                                    <td class="text-nowrap">@r.CustomerPhone</td>
+                                    <td class="text-truncate" style="max-width: 260px;" title="@r.House.Title">@r.House.Title</td>
+                                    <td class="text-nowrap">@DisplayHelper.FormatDateTime(r.ViewingDate)</td>
+                                    <td>@Html.Partial("_RequestStatus", r.Status)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
         </div>
-    }
+    </div>
+
+    <div class="col-xxl-4">
+        <div class="card admin-card">
+            <div class="card-header">
+                <span>Nhà theo loại</span>
+                <a href="@Url.Action("Index", "Category")" class="btn btn-outline-secondary btn-sm">Loại nhà</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-admin">
+                    <thead>
+                        <tr>
+                            <th scope="col">Loại nhà</th>
+                            <th scope="col" class="num">Số nhà</th>
+                            <th scope="col" class="num">Còn trống</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Categories)
+                        {
+                            <tr>
+                                <td class="cell-title"><a href="@Url.Action("Index", "House", new { catId = c.Id })">@c.CatName</a></td>
+                                <td class="num">@c.HouseCount</td>
+                                <td class="num">@c.AvailableCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>

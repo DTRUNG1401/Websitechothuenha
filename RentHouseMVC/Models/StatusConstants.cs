@@ -22,4 +22,12 @@
 
         public static readonly string[] All = { Pending, Approved, Cancelled };
     }
+
+    /// <summary>
+    /// Các chủ đề khách chọn khi gửi tin nhắn ở trang Liên hệ (cột ContactMessage.Subject)
+    /// </summary>
+    public static class ContactSubjects
+    {
+        public static readonly string[] All = { "Hỏi thông tin nhà", "Ký gửi nhà cho thuê", "Góp ý", "Khác" };
+    }
 }

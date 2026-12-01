@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
@@ -208,15 +209,48 @@ namespace RentHouseMVC.Controllers
             db.RentalRequests.Add(request);
             db.SaveChanges();
 
-            TempData["RequestSuccess"] = "Gửi yêu cầu thành công! Chúng tôi sẽ liên hệ với bạn qua số "
-                + request.CustomerPhone + " để xác nhận lịch xem nhà.";
+            // Hiện mã lịch hẹn để khách tra cứu / tự hủy ở trang Booking/Lookup
+            TempData["RequestCode"] = request.RequestId;
+            TempData["RequestPhone"] = request.CustomerPhone;
 
             // Post/Redirect/Get: tránh gửi lại form khi người dùng bấm F5
             return Redirect(Url.Action("Details", new { id = house.HouseId }) + "#dat-lich");
         }
 
+        // GET: /House/Saved - Nhà đã lưu (mã nhà đọc từ cookie rh_saved, không cần đăng nhập)
+        public ActionResult Saved()
+        {
+            List<int> ids = SavedHouses.GetIds(Request);
+            var houses = new List<House>();
+            if (ids.Count > 0)
+            {
+                houses = db.Houses
+                    .Include(h => h.Category)
+                    .Where(h => ids.Contains(h.HouseId))
+                    .ToList()
+                    .OrderBy(h => ids.IndexOf(h.HouseId)) // giữ thứ tự: nhà lưu sau đứng trước
+                    .ToList();
+            }
+            return View(houses);
+        }
+
         private HouseDetailsViewModel BuildDetailsModel(House house, RentalRequestFormModel form)
         {
+            // Thư viện ảnh: ảnh đại diện trước, sau đó các ảnh khác theo SortOrder
+            var photos = new List<string>();
+            if (ImageHelper.Exists(house.Image))
+            {
+                photos.Add(house.Image);
+            }
+            int houseId = house.HouseId;
+            var extraImages = db.HouseImages
+                .Where(i => i.HouseId == houseId)
+                .OrderBy(i => i.SortOrder)
+                .ThenBy(i => i.ImageId)
+                .Select(i => i.FileName)
+                .ToList();
+            photos.AddRange(extraImages.Where(ImageHelper.Exists));
+
             var related = db.Houses
                 .Include(h => h.Category)
                 .Where(h => h.CatId == house.CatId && h.HouseId != house.HouseId)
@@ -228,6 +262,7 @@ namespace RentHouseMVC.Controllers
             return new HouseDetailsViewModel
             {
                 House = house,
+                Photos = photos,
                 RelatedHouses = related,
                 RequestForm = form
             };

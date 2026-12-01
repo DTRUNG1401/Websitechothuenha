@@ -2,6 +2,7 @@
 @{
     ViewBag.Title = "Xóa nhà";
     int requestCount = (int)ViewBag.RequestCount;
+    int imageCount = (int)ViewBag.ImageCount;
 }
 
 <div class="card admin-card" style="max-width: 820px;">
@@ -27,6 +28,10 @@
             @if (requestCount > 0)
             {
                 <strong>@requestCount yêu cầu thuê của nhà này cũng sẽ bị xóa.</strong>
+            }
+            @if (imageCount > 0)
+            {
+                <span>@imageCount ảnh khác trong thư viện ảnh cũng bị xóa.</span>
             }
         </div>
 

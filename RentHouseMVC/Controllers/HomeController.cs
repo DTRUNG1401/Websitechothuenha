@@ -44,10 +44,60 @@ namespace RentHouseMVC.Controllers
             return View();
         }
 
-        // GET: /Home/Contact - Liên hệ
+        // GET: /Home/Contact - Liên hệ (thông tin văn phòng + form gửi tin nhắn)
         public ActionResult Contact()
         {
-            return View();
+            return View(new ContactFormModel());
+        }
+
+        // POST: /Home/Contact - Lưu tin nhắn vào bảng ContactMessage để quản trị viên xem
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Contact(ContactFormModel model)
+        {
+            // Honeypot: ô "Website" bị ẩn với người dùng; nếu có dữ liệu thì là bot => giả vờ thành công, không lưu
+            if (!string.IsNullOrEmpty(model.Website))
+            {
+                TempData["Success"] = "Cảm ơn bạn đã liên hệ!";
+                return RedirectToAction("Contact");
+            }
+
+            if (!string.IsNullOrEmpty(model.Subject) && !ContactSubjects.All.Contains(model.Subject))
+            {
+                ModelState.AddModelError("Subject", "Chủ đề không hợp lệ");
+            }
+
+            // Chống gửi liên tục: tối đa 5 tin nhắn / 10 phút cho mỗi địa chỉ IP
+            string limitKey = AttemptLimiter.KeyFor(Request, "contact");
+            TimeSpan retryAfter;
+            if (AttemptLimiter.IsLocked(limitKey, out retryAfter))
+            {
+                ModelState.AddModelError(string.Empty, "Bạn đã gửi nhiều tin nhắn liên tiếp. Vui lòng thử lại sau "
+                    + AttemptLimiter.FormatWait(retryAfter) + ".");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var message = new ContactMessage
+            {
+                FullName = model.FullName.Trim(),
+                Phone = model.Phone.Trim(),
+                Email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim(),
+                Subject = model.Subject,
+                Content = model.Content.Trim(),
+                IsRead = false,
+                CreatedDate = DateTime.Now
+            };
+            db.ContactMessages.Add(message);
+            db.SaveChanges();
+            AttemptLimiter.Register(limitKey, 5, TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));
+
+            TempData["Success"] = "Cảm ơn " + message.FullName + "! Tin nhắn đã được gửi, chúng tôi sẽ phản hồi qua số "
+                + message.Phone + " trong giờ làm việc.";
+            return RedirectToAction("Contact");
         }
 
         // Child action: menu "Loại nhà" trên thanh điều hướng (_Layout)

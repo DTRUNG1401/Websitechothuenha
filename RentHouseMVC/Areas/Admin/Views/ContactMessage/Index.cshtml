@@ -1,0 +1,87 @@
+﻿@model RentHouseMVC.Models.ViewModels.AdminMessageListViewModel
+@{
+    ViewBag.Title = "Tin nhắn liên hệ";
+    string currentUrl = Request.RawUrl;
+}
+
+<!-- Lọc: tất cả / chưa đọc -->
+<nav aria-label="Lọc tin nhắn">
+    <ul class="status-tabs">
+        <li>
+            <a href="@Url.Action("Index")" class="@(!Model.OnlyUnread ? "active" : "")" aria-current="@(!Model.OnlyUnread ? "page" : null)">
+                Tất cả <span class="count">@Model.TotalCount</span>
+            </a>
+        </li>
+        <li>
+            <a href="@Url.Action("Index", new { unread = true })" class="@(Model.OnlyUnread ? "active" : "")" aria-current="@(Model.OnlyUnread ? "page" : null)">
+                Chưa đọc <span class="count">@Model.UnreadCount</span>
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<div class="card admin-card">
+    <div class="card-header">
+        <span>@(Model.OnlyUnread ? "Tin nhắn chưa đọc" : "Tất cả tin nhắn") <span class="header-note">(@Model.Messages.TotalItemCount)</span></span>
+        @if (Model.UnreadCount > 0)
+        {
+            using (Html.BeginForm("MarkAllRead", "ContactMessage", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Đánh dấu tất cả đã đọc</button>
+            }
+        }
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-admin">
+            <thead>
+                <tr>
+                    <th scope="col">Người gửi</th>
+                    <th scope="col">Điện thoại</th>
+                    <th scope="col">Chủ đề – nội dung</th>
+                    <th scope="col">Gửi lúc</th>
+                    <th scope="col" class="actions">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Messages.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">Không có tin nhắn nào.</td></tr>
+                }
+                @foreach (var m in Model.Messages)
+                {
+                    <tr class="@(m.IsRead ? "" : "row-unread")">
+                        <td class="cell-title text-nowrap">
+                            @if (!m.IsRead)
+                            {
+                                <span class="unread-dot" title="Chưa đọc"></span><span class="visually-hidden">Chưa đọc: </span>
+                            }
+                            @m.FullName
+                        </td>
+                        <td class="text-nowrap">@m.Phone</td>
+                        <td class="cell-truncate">
+                            <a href="@Url.Action("Details", new { id = m.MessageId })" title="@m.Content"><span class="msg-subject">@m.Subject</span> – @m.Content</a>
+                        </td>
+                        <td class="text-nowrap cell-sub">@DisplayHelper.FormatDateTime(m.CreatedDate)</td>
+                        <td class="actions">
+                            <a href="@Url.Action("Details", new { id = m.MessageId })" class="btn btn-outline-secondary btn-sm">Xem</a>
+                            @using (Html.BeginForm("Delete", "ContactMessage", new { id = m.MessageId }, FormMethod.Post, new { data_confirm = "Xóa tin nhắn của " + m.FullName + "?" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Xóa</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Messages.PageCount > 1)
+    {
+        <div class="card-footer pb-3">
+            @Html.Partial("_Pager", new PagerModel(Model.Messages.PageNumber, Model.Messages.PageCount,
+                p => Url.Action("Index", new { unread = Model.OnlyUnread ? (bool?)true : null, page = p })))
+        </div>
+    }
+</div>
