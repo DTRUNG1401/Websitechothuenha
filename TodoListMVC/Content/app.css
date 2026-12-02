@@ -1197,6 +1197,13 @@ a.stat-box:hover {
     white-space: nowrap;
 }
 
+/* Cột phải hẹp (992–1279px): 3 nút không đủ chỗ cho chữ "Hoàn thành" => xếp dọc */
+@media (min-width: 992px) and (max-width: 1279.98px) {
+    .status-switch {
+        grid-template-columns: 1fr;
+    }
+}
+
 .status-switch .btn[aria-pressed="true"] {
     background: var(--tl-navy);
     border-color: var(--tl-navy);
