@@ -1,0 +1,20 @@
+﻿@model TodoListMVC.Models.ViewModels.TodoFormViewModel
+@{
+    ViewBag.Title = "Sửa công việc";
+}
+
+<div class="app-head">
+    <div>
+        <h1>Sửa công việc</h1>
+        <p class="app-head-sub">Mã công việc #@Model.TodoId</p>
+    </div>
+</div>
+
+@using (Html.BeginForm("Edit", "Todo", new { id = Model.TodoId }, FormMethod.Post, new { novalidate = "novalidate" }))
+{
+    @Html.Partial("_TodoForm", Model)
+}
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

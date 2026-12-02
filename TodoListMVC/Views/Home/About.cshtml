@@ -1,0 +1,49 @@
+﻿@{
+    ViewBag.Title = "Giới thiệu";
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>Giới thiệu TodoList</h1>
+        <p class="page-head-lead">Website quản lý danh sách công việc cá nhân – đồ án môn Lập trình web.</p>
+    </div>
+</div>
+
+<div class="container section">
+    <div class="row g-4 g-lg-5">
+        <div class="col-lg-7">
+            <div class="prose">
+                <p>
+                    TodoList là website giúp mỗi người tự quản lý công việc của mình: ghi lại việc cần làm, sắp xếp theo danh sách,
+                    đặt hạn hoàn thành và mức ưu tiên, theo dõi việc nào đã xong, việc nào sắp đến hạn hoặc đã trễ hạn.
+                </p>
+                <p>
+                    Mỗi người dùng đăng ký một tài khoản riêng. Dữ liệu của tài khoản nào chỉ tài khoản đó xem và sửa được;
+                    quản trị viên chỉ quản lý tài khoản (khóa, mở khóa, đặt lại mật khẩu) và xem số liệu tổng, không xem nội dung công việc.
+                </p>
+                <h2 class="h5 mt-4">Chức năng chính</h2>
+                <ul>
+                    <li>Đăng ký, đăng nhập, sửa thông tin cá nhân, đổi mật khẩu</li>
+                    <li>Tạo, sửa, xóa danh sách công việc với màu riêng</li>
+                    <li>Thêm, sửa, xóa công việc; thêm nhanh chỉ bằng tên; đánh dấu hoàn thành bằng một cú bấm</li>
+                    <li>Việc con (danh sách kiểm tra) trong từng công việc</li>
+                    <li>Lọc theo tình trạng (hôm nay, 7 ngày tới, quá hạn, đã xong), tìm kiếm, sắp xếp, phân trang</li>
+                    <li>Trang tổng quan, lịch tháng, xuất danh sách ra Excel</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="panel">
+                <h2>Công nghệ</h2>
+                <dl class="fact-list">
+                    <div><dt>Framework</dt><dd>ASP.NET MVC 5</dd></div>
+                    <div><dt>Nền tảng</dt><dd>.NET Framework 4.8</dd></div>
+                    <div><dt>Truy cập dữ liệu</dt><dd>Entity Framework 6</dd></div>
+                    <div><dt>Cơ sở dữ liệu</dt><dd>SQL Server</dd></div>
+                    <div><dt>Giao diện</dt><dd>Bootstrap 5</dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>

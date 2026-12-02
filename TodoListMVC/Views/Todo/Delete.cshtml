@@ -1,0 +1,37 @@
+﻿@model TodoListMVC.Models.TodoItem
+@{
+    ViewBag.Title = "Xóa công việc";
+    ViewBag.ActiveNav = "cat-" + Model.CategoryId;
+}
+
+<div class="app-head">
+    <h1>Xóa công việc</h1>
+</div>
+
+<div class="box" style="max-width: 640px;">
+    <div class="box-body">
+        <h2 class="h5">@Model.Title</h2>
+        <dl class="detail-list">
+            <div><dt>Danh sách</dt><dd>@Model.Category.CategoryName</dd></div>
+            <div><dt>Hạn</dt><dd>@DisplayHelper.FormatDueLong(Model.DueDate)</dd></div>
+            <div><dt>Trạng thái</dt><dd><span class="status @DisplayHelper.StatusCss(Model.Status)">@Model.Status</span></dd></div>
+        </dl>
+
+        <div class="alert alert-warning mt-3">
+            Xóa công việc này? Thao tác không thể hoàn tác.
+            @if (Model.SubTasks.Count > 0)
+            {
+                <strong>@Model.SubTasks.Count việc con cũng sẽ bị xóa.</strong>
+            }
+        </div>
+
+        @using (Html.BeginForm("Delete", "Todo", new { id = Model.TodoId }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="form-actions mt-0">
+                <button type="submit" class="btn btn-danger">Xóa công việc</button>
+                <a href="@Url.Action("Details", new { id = Model.TodoId })" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        }
+    </div>
+</div>

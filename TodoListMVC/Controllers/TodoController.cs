@@ -1,0 +1,489 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
+using System.Web.Mvc;
+using TodoListMVC.Helpers;
+using TodoListMVC.Models;
+using TodoListMVC.Models.ViewModels;
+
+namespace TodoListMVC.Controllers
+{
+    public class TodoController : AppController
+    {
+        private const int PageSize = 10; // 10 công việc / trang
+
+        // GET: /Todo/Index/{id}?view=...&keyword=...&priority=...&sort=...&date=...&page=...
+        // id: mã danh sách (Category.CategoryId); id = null => công việc của tất cả danh sách
+        public ActionResult Index(int? id, string view, string keyword, string priority, string sort, DateTime? date, int page = 1)
+        {
+            Category category = null;
+            IQueryable<TodoItem> todos = MyTodos.Include(t => t.Category).Include(t => t.SubTasks);
+
+            if (id.HasValue)
+            {
+                category = MyCategories.FirstOrDefault(c => c.CategoryId == id.Value);
+                if (category == null)
+                {
+                    return HttpNotFound(); // Không có hoặc không phải danh sách của mình
+                }
+                int categoryId = id.Value;
+                todos = todos.Where(t => t.CategoryId == categoryId);
+            }
+
+            // Bộ lọc dùng chung cho mọi tab: từ khóa, mức ưu tiên, ngày
+            todos = todos.ApplyKeyword(keyword);
+            if (!string.IsNullOrEmpty(priority) && TodoPriority.All.Contains(priority))
+            {
+                todos = todos.Where(t => t.Priority == priority);
+            }
+            else
+            {
+                priority = null;
+            }
+            if (date.HasValue)
+            {
+                DateTime from = date.Value.Date, to = from.AddDays(1);
+                todos = todos.Where(t => t.DueDate >= from && t.DueDate < to);
+            }
+
+            DateTime now = DateTime.Now;
+            view = TodoViews.Normalize(view);
+            sort = TodoSorts.All.Any(s => s[0] == sort) ? sort : TodoSorts.DueDate;
+
+            var counts = new Dictionary<string, int>();
+            foreach (var tab in TodoViews.Tabs)
+            {
+                counts[tab[0]] = todos.ApplyView(tab[0], now).Count();
+            }
+
+            var model = new TodoListViewModel
+            {
+                CurrentCategory = category,
+                View = view,
+                Keyword = string.IsNullOrWhiteSpace(keyword) ? null : keyword.Trim(),
+                Priority = priority,
+                Sort = sort,
+                Date = date.HasValue ? (DateTime?)date.Value.Date : null,
+                Todos = new PagedList<TodoItem>(todos.ApplyView(view, now).ApplySort(sort), page, PageSize),
+                ViewCounts = counts,
+                Categories = MyCategories.OrderBy(c => c.CategoryId).ToList(),
+                QuickAdd = new QuickAddModel { CategoryId = id, DueDate = date }
+            };
+            return View(model);
+        }
+
+        // GET: /Todo/Details/5 - Chi tiết công việc + việc con
+        public ActionResult Details(int id)
+        {
+            TodoItem todo = MyTodos.Include(t => t.Category).FirstOrDefault(t => t.TodoId == id);
+            if (todo == null)
+            {
+                return HttpNotFound();
+            }
+            return View(BuildDetails(todo, new SubTaskFormModel { TodoId = todo.TodoId }));
+        }
+
+        // GET: /Todo/Create?categoryId=1
+        public ActionResult Create(int? categoryId, DateTime? date)
+        {
+            if (!MyCategories.Any())
+            {
+                SetError("Bạn cần tạo ít nhất một danh sách trước khi thêm công việc.");
+                return RedirectToAction("Create", "Category");
+            }
+
+            PopulateDropdowns();
+            return View(new TodoFormViewModel
+            {
+                CategoryId = categoryId,
+                DueDate = date,
+                Priority = TodoPriority.Medium,
+                Status = TodoStatus.NotStarted
+            });
+        }
+
+        // POST: /Todo/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Create(TodoFormViewModel model)
+        {
+            model.TodoId = 0;
+            ValidateForm(model);
+            if (!ModelState.IsValid)
+            {
+                PopulateDropdowns();
+                return View(model);
+            }
+
+            var todo = new TodoItem { CreatedDate = DateTime.Now, Status = TodoStatus.NotStarted };
+            model.ApplyTo(todo);
+            db.TodoItems.Add(todo);
+            db.SaveChanges();
+
+            SetSuccess("Đã thêm công việc \"" + todo.Title + "\".");
+            return RedirectToAction("Details", new { id = todo.TodoId });
+        }
+
+        // POST: /Todo/QuickAdd - Thêm nhanh từ ô nhập ở đầu trang danh sách
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult QuickAdd([Bind(Prefix = "QuickAdd")] QuickAddModel model)
+        {
+            string returnUrl = model != null ? model.ReturnUrl : null;
+            if (model == null || !ModelState.IsValid)
+            {
+                SetError(ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).FirstOrDefault()
+                    ?? "Dữ liệu không hợp lệ.");
+                return RedirectToLocal(returnUrl, "Index");
+            }
+
+            int categoryId = model.CategoryId.Value;
+            if (!MyCategories.Any(c => c.CategoryId == categoryId))
+            {
+                return HttpNotFound();
+            }
+
+            var todo = new TodoItem
+            {
+                CategoryId = categoryId,
+                Title = model.Title.Trim(),
+                DueDate = model.DueDate.HasValue ? (DateTime?)model.DueDate.Value.Date.AddHours(23).AddMinutes(59) : null,
+                Priority = TodoPriority.Medium,
+                Status = TodoStatus.NotStarted,
+                CreatedDate = DateTime.Now
+            };
+            db.TodoItems.Add(todo);
+            db.SaveChanges();
+
+            SetSuccess("Đã thêm \"" + todo.Title + "\".");
+            return RedirectToLocal(returnUrl, "Index");
+        }
+
+        // GET: /Todo/Edit/5
+        public ActionResult Edit(int id)
+        {
+            TodoItem todo = MyTodos.FirstOrDefault(t => t.TodoId == id);
+            if (todo == null)
+            {
+                return HttpNotFound();
+            }
+
+            PopulateDropdowns();
+            return View(TodoFormViewModel.FromEntity(todo));
+        }
+
+        // POST: /Todo/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Edit(TodoFormViewModel model)
+        {
+            int todoId = model.TodoId;
+            TodoItem todo = MyTodos.FirstOrDefault(t => t.TodoId == todoId);
+            if (todo == null)
+            {
+                return HttpNotFound();
+            }
+
+            ValidateForm(model);
+            if (!ModelState.IsValid)
+            {
+                PopulateDropdowns();
+                return View(model);
+            }
+
+            model.ApplyTo(todo);
+            db.SaveChanges();
+
+            SetSuccess("Đã lưu thay đổi của công việc \"" + todo.Title + "\".");
+            return RedirectToAction("Details", new { id = todo.TodoId });
+        }
+
+        // GET: /Todo/Delete/5 - Trang xác nhận xóa
+        public ActionResult Delete(int id)
+        {
+            TodoItem todo = MyTodos.Include(t => t.Category).Include(t => t.SubTasks).FirstOrDefault(t => t.TodoId == id);
+            if (todo == null)
+            {
+                return HttpNotFound();
+            }
+            return View(todo);
+        }
+
+        // POST: /Todo/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public ActionResult DeleteConfirmed(int id)
+        {
+            TodoItem todo = MyTodos.FirstOrDefault(t => t.TodoId == id);
+            if (todo == null)
+            {
+                return HttpNotFound();
+            }
+
+            int categoryId = todo.CategoryId;
+            string title = todo.Title;
+
+            // FK_SubTask_TodoItem có ON DELETE CASCADE: các việc con bị xóa theo
+            db.TodoItems.Remove(todo);
+            db.SaveChanges();
+
+            SetSuccess("Đã xóa công việc \"" + title + "\".");
+            return RedirectToAction("Index", new { id = categoryId });
+        }
+
+        // POST: /Todo/ToggleComplete/5 - Bấm ô tròn: Hoàn thành <-> Chưa làm
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ToggleComplete(int id, string returnUrl)
+        {
+            TodoItem todo = MyTodos.FirstOrDefault(t => t.TodoId == id);
+            if (todo == null)
+            {
+                return HttpNotFound();
+            }
+
+            bool done = todo.Status != TodoStatus.Done;
+            TodoStatusChanger.SetStatus(todo, done ? TodoStatus.Done : TodoStatus.NotStarted);
+            db.SaveChanges();
+
+            SetSuccess(done ? "Đã hoàn thành \"" + todo.Title + "\"." : "Đã mở lại \"" + todo.Title + "\".");
+            return RedirectToLocal(returnUrl, "Index");
+        }
+
+        // POST: /Todo/SetStatus/5 - Đổi trạng thái (Chưa làm / Đang làm / Hoàn thành) ở trang chi tiết
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult SetStatus(int id, string status)
+        {
+            TodoItem todo = MyTodos.FirstOrDefault(t => t.TodoId == id);
+            if (todo == null)
+            {
+                return HttpNotFound();
+            }
+            if (!TodoStatus.All.Contains(status))
+            {
+                SetError("Trạng thái không hợp lệ.");
+                return RedirectToAction("Details", new { id });
+            }
+
+            TodoStatusChanger.SetStatus(todo, status);
+            db.SaveChanges();
+
+            SetSuccess("Đã chuyển \"" + todo.Title + "\" sang \"" + status + "\".");
+            return RedirectToAction("Details", new { id });
+        }
+
+        // POST: /Todo/AddSubTask - Thêm việc con ngay trong trang chi tiết
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult AddSubTask([Bind(Prefix = "NewSubTask")] SubTaskFormModel form)
+        {
+            if (form == null)
+            {
+                return HttpNotFound();
+            }
+
+            int todoId = form.TodoId;
+            TodoItem todo = MyTodos.Include(t => t.Category).FirstOrDefault(t => t.TodoId == todoId);
+            if (todo == null)
+            {
+                return HttpNotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View("Details", BuildDetails(todo, form));
+            }
+
+            db.SubTasks.Add(new SubTask { TodoId = todo.TodoId, Title = form.Title.Trim(), IsDone = false });
+            db.SaveChanges();
+
+            // Post/Redirect/Get: tránh thêm trùng khi bấm F5
+            return Redirect(Url.Action("Details", new { id = todo.TodoId }) + "#viec-con");
+        }
+
+        // POST: /Todo/ToggleSubTask/7 - Đánh dấu việc con đã xong / chưa xong
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ToggleSubTask(int id)
+        {
+            SubTask subTask = FindMySubTask(id);
+            if (subTask == null)
+            {
+                return HttpNotFound();
+            }
+
+            subTask.IsDone = !subTask.IsDone;
+            db.SaveChanges();
+            return Redirect(Url.Action("Details", new { id = subTask.TodoId }) + "#viec-con");
+        }
+
+        // POST: /Todo/DeleteSubTask/7
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult DeleteSubTask(int id)
+        {
+            SubTask subTask = FindMySubTask(id);
+            if (subTask == null)
+            {
+                return HttpNotFound();
+            }
+
+            int todoId = subTask.TodoId;
+            db.SubTasks.Remove(subTask);
+            db.SaveChanges();
+            return Redirect(Url.Action("Details", new { id = todoId }) + "#viec-con");
+        }
+
+        // GET: /Todo/Calendar?year=2026&month=12 - Lịch công việc theo tháng
+        public ActionResult Calendar(int? year, int? month)
+        {
+            DateTime today = DateTime.Today;
+            int y = year.GetValueOrDefault(today.Year);
+            int m = month.GetValueOrDefault(today.Month);
+            if (y < 2000 || y > 2100 || m < 1 || m > 12)
+            {
+                y = today.Year;
+                m = today.Month;
+            }
+
+            var first = new DateTime(y, m, 1);
+            // Lưới lịch bắt đầu từ thứ 2 của tuần chứa ngày 1, đủ 6 tuần (42 ô)
+            int offset = ((int)first.DayOfWeek + 6) % 7;
+            DateTime gridStart = first.AddDays(-offset);
+            DateTime gridEnd = gridStart.AddDays(42);
+
+            var todos = MyTodos
+                .Include(t => t.Category)
+                .Where(t => t.DueDate >= gridStart && t.DueDate < gridEnd)
+                .OrderBy(t => t.DueDate)
+                .ToList();
+
+            var days = new List<CalendarDay>();
+            for (int i = 0; i < 42; i++)
+            {
+                DateTime d = gridStart.AddDays(i);
+                days.Add(new CalendarDay
+                {
+                    Date = d,
+                    InMonth = d.Month == m,
+                    IsToday = d == today,
+                    Todos = todos.Where(t => t.DueDate.Value.Date == d).ToList()
+                });
+            }
+
+            return View(new CalendarViewModel
+            {
+                Year = y,
+                Month = m,
+                Days = days,
+                TotalInMonth = todos.Count(t => t.DueDate.Value.Month == m && t.DueDate.Value.Year == y)
+            });
+        }
+
+        // GET: /Todo/Export?... - Xuất danh sách đang lọc ra file Excel (.xlsx)
+        public ActionResult Export(int? id, string view, string keyword, string priority, string sort, DateTime? date)
+        {
+            IQueryable<TodoItem> todos = MyTodos.Include(t => t.Category).Include(t => t.SubTasks);
+            if (id.HasValue)
+            {
+                int categoryId = id.Value;
+                todos = todos.Where(t => t.CategoryId == categoryId);
+            }
+            todos = todos.ApplyKeyword(keyword);
+            if (!string.IsNullOrEmpty(priority) && TodoPriority.All.Contains(priority))
+            {
+                todos = todos.Where(t => t.Priority == priority);
+            }
+            if (date.HasValue)
+            {
+                DateTime from = date.Value.Date, to = from.AddDays(1);
+                todos = todos.Where(t => t.DueDate >= from && t.DueDate < to);
+            }
+
+            var list = todos.ApplyView(TodoViews.Normalize(view), DateTime.Now)
+                .ApplySort(TodoSorts.All.Any(s => s[0] == sort) ? sort : TodoSorts.DueDate)
+                .ToList();
+
+            var headers = new[] { "Mã", "Công việc", "Danh sách", "Hạn", "Ưu tiên", "Trạng thái", "Việc con", "Ngày tạo", "Ngày hoàn thành", "Ghi chú" };
+            var widths = new double[] { 7, 44, 16, 20, 12, 13, 10, 18, 18, 50 };
+            var rows = list.Select(t => new object[]
+            {
+                t.TodoId,
+                t.Title,
+                t.Category.CategoryName,
+                t.DueDate.HasValue ? DisplayHelper.FormatDueLong(t.DueDate) : null,
+                t.Priority,
+                t.IsOverdue ? t.Status + " (quá hạn)" : t.Status,
+                t.SubTasks.Count == 0 ? null : t.SubTasks.Count(s => s.IsDone) + "/" + t.SubTasks.Count,
+                DisplayHelper.FormatDateTime(t.CreatedDate),
+                t.CompletedDate.HasValue ? DisplayHelper.FormatDateTime(t.CompletedDate.Value) : null,
+                t.Description
+            });
+
+            byte[] file = ExcelExporter.Build("Công việc", headers, widths, rows);
+            return File(file, ExcelExporter.ContentType, "cong-viec-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".xlsx");
+        }
+
+        private TodoDetailsViewModel BuildDetails(TodoItem todo, SubTaskFormModel form)
+        {
+            int todoId = todo.TodoId;
+            var subTasks = db.SubTasks.Where(s => s.TodoId == todoId).OrderBy(s => s.SubTaskId).ToList();
+            return new TodoDetailsViewModel
+            {
+                Todo = todo,
+                SubTasks = subTasks,
+                SubTasksDone = subTasks.Count(s => s.IsDone),
+                NewSubTask = form
+            };
+        }
+
+        // Chỉ lấy việc con thuộc công việc của chính người đang đăng nhập
+        private SubTask FindMySubTask(int id)
+        {
+            int accountId = CurrentAccountId;
+            return db.SubTasks.FirstOrDefault(s => s.SubTaskId == id && s.TodoItem.Category.AccountId == accountId);
+        }
+
+        // Kiểm tra thêm ở server ngoài DataAnnotations
+        private void ValidateForm(TodoFormViewModel model)
+        {
+            if (model.CategoryId.HasValue)
+            {
+                int categoryId = model.CategoryId.Value;
+                if (!MyCategories.Any(c => c.CategoryId == categoryId))
+                {
+                    ModelState.AddModelError("CategoryId", "Danh sách không tồn tại.");
+                }
+            }
+            if (!string.IsNullOrEmpty(model.Priority) && !TodoPriority.All.Contains(model.Priority))
+            {
+                ModelState.AddModelError("Priority", "Mức ưu tiên không hợp lệ.");
+            }
+            if (!string.IsNullOrEmpty(model.Status) && !TodoStatus.All.Contains(model.Status))
+            {
+                ModelState.AddModelError("Status", "Trạng thái không hợp lệ.");
+            }
+            if (model.DueTime.HasValue && !model.DueDate.HasValue)
+            {
+                ModelState.AddModelError("DueDate", "Chọn ngày hạn trước khi chọn giờ.");
+            }
+            if (model.DueTime.HasValue && (model.DueTime.Value < TimeSpan.Zero || model.DueTime.Value >= TimeSpan.FromDays(1)))
+            {
+                ModelState.AddModelError("DueTime", "Giờ không hợp lệ.");
+            }
+            if (model.DueDate.HasValue && (model.DueDate.Value.Year < 2000 || model.DueDate.Value.Year > 2100))
+            {
+                ModelState.AddModelError("DueDate", "Ngày hạn phải trong khoảng năm 2000 – 2100.");
+            }
+        }
+
+        private void PopulateDropdowns()
+        {
+            ViewBag.Categories = new SelectList(MyCategories.OrderBy(c => c.CategoryId).ToList(), "CategoryId", "CategoryName");
+            ViewBag.Priorities = new SelectList(TodoPriority.All);
+            ViewBag.Statuses = new SelectList(TodoStatus.All);
+        }
+    }
+}

@@ -1,0 +1,98 @@
+﻿@{
+    // Layout cho trang của người dùng đã đăng nhập: thanh trên + menu trái (danh sách công việc) + nội dung.
+    // Mỗi view đặt ViewBag.ActiveNav để tô sáng mục menu đang xem.
+    string fullName = (Session[SessionKeys.FullName] as string) ?? "Người dùng";
+    string username = (Session[SessionKeys.Username] as string) ?? string.Empty;
+    bool isAdmin = Session[SessionKeys.IsAdmin] is bool && (bool)Session[SessionKeys.IsAdmin];
+    string initial = fullName.Trim().Length > 0 ? fullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper() : "?";
+    string activeNav = ViewBag.ActiveNav as string;
+    string searchKeyword = ViewBag.SearchKeyword as string;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#1F3B66" />
+    <title>@ViewBag.Title | TodoList</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="icon" href="~/Content/images/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="~/Content/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/Content/theme.css" rel="stylesheet" />
+    <link href="~/Content/app.css" rel="stylesheet" />
+</head>
+<body class="app-body">
+    <a class="skip-link" href="#main">Bỏ qua đến nội dung chính</a>
+
+    <!-- ===== THANH TRÊN ===== -->
+    <header class="app-header">
+        <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Mở menu">
+            <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+        <a class="brand" href="@Url.Action("Index", "Dashboard", new { area = "" })">
+            <span class="brand-mark" aria-hidden="true"><i class="bi bi-check2"></i></span>TodoList
+        </a>
+        <form class="app-search" action="@Url.Action("Index", "Todo", new { area = "", id = "" })" method="get" role="search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label class="visually-hidden" for="headerSearch">Tìm công việc</label>
+            <input type="search" id="headerSearch" name="keyword" value="@searchKeyword" class="form-control" placeholder="Tìm công việc..." maxlength="100" />
+        </form>
+        <div class="app-header-actions">
+            <a class="btn btn-accent btn-sm" href="@Url.Action("Create", "Todo", new { area = "" })">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i><span class="d-none d-sm-inline"> Thêm công việc</span><span class="visually-hidden d-sm-none">Thêm công việc</span>
+            </a>
+            <div class="dropdown">
+                <button class="user-menu-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="avatar" aria-hidden="true">@initial</span>
+                    <span class="user-name">@fullName</span>
+                    <i class="bi bi-chevron-down small" aria-hidden="true"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li class="px-3 py-2">
+                        <span class="dropdown-header-name">@fullName</span>
+                        <span class="dropdown-header-sub">@username</span>
+                    </li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li><a class="dropdown-item" href="@Url.Action("Profile", "Account", new { area = "" })">Thông tin cá nhân</a></li>
+                    <li><a class="dropdown-item" href="@Url.Action("ChangePassword", "Account", new { area = "" })">Đổi mật khẩu</a></li>
+                    @if (isAdmin)
+                    {
+                        <li><a class="dropdown-item" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">Trang quản trị</a></li>
+                    }
+                    <li><hr class="dropdown-divider" /></li>
+                    <li>
+                        @using (Html.BeginForm("Logout", "Account", new { area = "" }, FormMethod.Post, new { id = "logoutForm" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="dropdown-item">Đăng xuất</button>
+                        }
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-shell">
+        <!-- ===== MENU BÊN TRÁI (máy tính: cố định; điện thoại: khung trượt) ===== -->
+        <aside class="app-sidebar">
+            @Html.Action("Sidebar", "Category", new { area = "", active = activeNav })
+        </aside>
+
+        <!-- ===== NỘI DUNG ===== -->
+        <main id="main" class="app-main" tabindex="-1">
+            <div class="app-content">
+                @Html.Partial("_Alerts")
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/Scripts/jquery-3.7.1.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    @RenderSection("scripts", required: false)
+    <script src="~/Scripts/app.js"></script>
+</body>
+</html>

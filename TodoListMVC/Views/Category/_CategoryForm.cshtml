@@ -1,0 +1,33 @@
+﻿@model TodoListMVC.Models.ViewModels.CategoryFormViewModel
+@* Form dùng chung cho Tạo / Sửa danh sách: tên + chọn màu trong bảng màu cố định *@
+@Html.AntiForgeryToken()
+@Html.HiddenFor(m => m.CategoryId)
+@Html.ValidationSummary(true, "")
+
+<div class="mb-4">
+    @Html.LabelFor(m => m.CategoryName, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+    @Html.TextBoxFor(m => m.CategoryName, new { @class = "form-control", maxlength = "100", placeholder = "VD: Học tập, Công việc, Mua sắm", autofocus = "autofocus" })
+    @Html.ValidationMessageFor(m => m.CategoryName)
+</div>
+
+<fieldset>
+    <legend class="form-label">Màu nhận diện<span class="required-mark" aria-hidden="true">*</span></legend>
+    <div class="color-swatches">
+        @for (int i = 0; i < CategoryColors.All.Length; i++)
+        {
+            string value = CategoryColors.All[i][0];
+            string name = CategoryColors.All[i][1];
+            string inputId = "Color_" + i;
+            @Html.RadioButtonFor(m => m.Color, value, new { @class = "btn-check", id = inputId })
+            <label class="color-swatch" for="@inputId" style="--cat-color: @value" title="@name">
+                <i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">@name</span>
+            </label>
+        }
+    </div>
+    @Html.ValidationMessageFor(m => m.Color)
+</fieldset>
+
+<div class="form-actions">
+    <button type="submit" class="btn btn-primary">@(Model.IsEdit ? "Lưu thay đổi" : "Tạo danh sách")</button>
+    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Hủy</a>
+</div>

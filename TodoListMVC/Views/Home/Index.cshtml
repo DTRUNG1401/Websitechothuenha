@@ -1,0 +1,87 @@
+﻿@{
+    ViewBag.Title = "Quản lý danh sách công việc cá nhân";
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+}
+
+<section class="container landing-hero">
+    <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-6">
+            <h1>Ghi lại mọi việc cần làm, không bỏ sót hạn nào</h1>
+            <p class="landing-lead">
+                TodoList giúp bạn chia công việc theo danh sách, đặt hạn và mức ưu tiên,
+                chia nhỏ thành việc con và xem tất cả trên lịch tháng.
+            </p>
+            <div class="landing-cta">
+                <a href="@Url.Action("Register", "Account")" class="btn btn-accent btn-lg">Đăng ký miễn phí</a>
+                <a href="@Url.Action("Login", "Account")" class="btn btn-outline-secondary btn-lg">Đăng nhập</a>
+            </div>
+            <p class="landing-note">Dùng thử ngay với tài khoản <strong>demo</strong> / <strong>123456</strong>.</p>
+        </div>
+        <div class="col-lg-6">
+            <!-- Minh họa giao diện danh sách công việc (dựng bằng HTML, không phải ảnh) -->
+            <div class="demo-board" aria-hidden="true">
+                <div class="demo-board-head">Hôm nay <span>3 việc · 1 đã xong</span></div>
+                <ul class="todo-list">
+                    <li class="todo-row is-done">
+                        <span class="todo-check" aria-pressed="true"><i class="bi bi-check-lg"></i></span>
+                        <div class="todo-body">
+                            <span class="todo-title">Tập thể dục 30 phút</span>
+                            <div class="todo-meta"><span><span class="cat-dot" style="--cat-color: #16A34A"></span>Cá nhân</span><span><i class="bi bi-calendar3"></i>Hôm nay 06:30</span></div>
+                        </div>
+                    </li>
+                    <li class="todo-row">
+                        <span class="todo-check"><i class="bi bi-check-lg"></i></span>
+                        <div class="todo-body">
+                            <span class="todo-title">Gửi báo cáo tuần cho trưởng nhóm</span>
+                            <div class="todo-meta"><span><span class="cat-dot" style="--cat-color: #7C3AED"></span>Công việc</span><span><i class="bi bi-calendar3"></i>Hôm nay 17:00</span></div>
+                        </div>
+                        <span class="todo-side prio prio-high">Cao</span>
+                    </li>
+                    <li class="todo-row">
+                        <span class="todo-check"><i class="bi bi-check-lg"></i></span>
+                        <div class="todo-body">
+                            <span class="todo-title">Ôn tập chương 3 môn Lập trình web</span>
+                            <div class="todo-meta"><span><span class="cat-dot" style="--cat-color: #2563EB"></span>Học tập</span><span><i class="bi bi-calendar3"></i>Hôm nay 21:00</span><span><i class="bi bi-list-check"></i>2/4</span><span class="status status-doing">Đang làm</span></div>
+                        </div>
+                        <span class="todo-side prio prio-high">Cao</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container section" aria-labelledby="features-title">
+    <h2 class="section-title" id="features-title">Đủ dùng cho việc học, việc làm và việc nhà</h2>
+    <div class="feature-grid">
+        <div class="feature">
+            <span class="feature-icon" aria-hidden="true"><i class="bi bi-folder2"></i></span>
+            <h3>Danh sách theo chủ đề</h3>
+            <p>Tạo danh sách Học tập, Công việc, Mua sắm... mỗi danh sách một màu, xem tiến độ từng danh sách.</p>
+        </div>
+        <div class="feature">
+            <span class="feature-icon" aria-hidden="true"><i class="bi bi-flag"></i></span>
+            <h3>Hạn và mức ưu tiên</h3>
+            <p>Đặt ngày giờ hạn, mức ưu tiên Cao / Trung bình / Thấp. Việc quá hạn được đánh dấu đỏ.</p>
+        </div>
+        <div class="feature">
+            <span class="feature-icon" aria-hidden="true"><i class="bi bi-list-check"></i></span>
+            <h3>Việc con</h3>
+            <p>Chia việc lớn thành các bước nhỏ, đánh dấu từng bước và theo dõi phần trăm hoàn thành.</p>
+        </div>
+        <div class="feature">
+            <span class="feature-icon" aria-hidden="true"><i class="bi bi-calendar3"></i></span>
+            <h3>Tổng quan và lịch</h3>
+            <p>Trang tổng quan cho biết hôm nay cần làm gì, lịch tháng cho thấy hạn của mọi công việc.</p>
+        </div>
+    </div>
+</section>
+
+<section class="container section pt-0" aria-labelledby="steps-title">
+    <h2 class="section-title" id="steps-title">Bắt đầu trong 1 phút</h2>
+    <ol class="steps-row">
+        <li><strong>Tạo tài khoản</strong>Chỉ cần họ tên, email, tên đăng nhập và mật khẩu.</li>
+        <li><strong>Thêm công việc</strong>Gõ tên rồi Enter ở ô thêm nhanh, hoặc mở form đầy đủ để đặt hạn và ưu tiên.</li>
+        <li><strong>Đánh dấu hoàn thành</strong>Bấm ô tròn bên trái mỗi công việc khi làm xong.</li>
+    </ol>
+</section>

@@ -1,0 +1,51 @@
+﻿@model TodoListMVC.Models.TodoItem
+@*
+    Một dòng công việc: nút tròn đánh dấu hoàn thành, tên (bấm để xem chi tiết),
+    dòng thông tin (danh sách, hạn, việc con, trạng thái), mức ưu tiên ở bên phải.
+    ViewData["HideCategory"] = true: không hiện tên danh sách (khi đang xem trong một danh sách).
+*@
+@{
+    bool done = Model.IsDone;
+    bool overdue = Model.IsOverdue;
+    bool hideCategory = ViewData["HideCategory"] is bool && (bool)ViewData["HideCategory"];
+    int subTotal = Model.SubTasks != null ? Model.SubTasks.Count : 0;
+    int subDone = subTotal > 0 ? Model.SubTasks.Count(s => s.IsDone) : 0;
+}
+<li class="todo-row @(done ? "is-done" : "") @(overdue ? "is-overdue" : "")">
+    @using (Html.BeginForm("ToggleComplete", "Todo", new { id = Model.TodoId, area = "" }, FormMethod.Post, new { @class = "todo-check-form" }))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnUrl" value="@Request.RawUrl" />
+        <button type="submit" class="todo-check" aria-pressed="@(done ? "true" : "false")" title="@(done ? "Đánh dấu chưa xong" : "Đánh dấu hoàn thành")">
+            <i class="bi bi-check-lg" aria-hidden="true"></i>
+            <span class="visually-hidden">@(done ? "Đánh dấu chưa xong: " : "Đánh dấu hoàn thành: ")@Model.Title</span>
+        </button>
+    }
+    <div class="todo-body">
+        <a class="todo-title" href="@Url.Action("Details", "Todo", new { id = Model.TodoId, area = "" })">@Model.Title</a>
+        <div class="todo-meta">
+            @if (!hideCategory && Model.Category != null)
+            {
+                <span><span class="cat-dot" style="--cat-color: @Model.Category.Color" aria-hidden="true"></span>@Model.Category.CategoryName</span>
+            }
+            @if (Model.DueDate.HasValue)
+            {
+                <span class="todo-due @(overdue ? "is-late" : "")">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>@(overdue ? "Quá hạn · " : "")@DisplayHelper.FormatDue(Model.DueDate)
+                </span>
+            }
+            @if (subTotal > 0)
+            {
+                <span title="Việc con đã xong"><i class="bi bi-list-check" aria-hidden="true"></i>@subDone/@subTotal</span>
+            }
+            @if (Model.Status == TodoStatus.InProgress)
+            {
+                <span class="status status-doing">@Model.Status</span>
+            }
+        </div>
+    </div>
+    @if (!done)
+    {
+        <span class="todo-side prio @DisplayHelper.PriorityCss(Model.Priority)" title="Mức ưu tiên">@Model.Priority</span>
+    }
+</li>

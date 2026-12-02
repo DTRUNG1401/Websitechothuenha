@@ -1,0 +1,57 @@
+﻿@model TodoListMVC.Models.ViewModels.ProfileViewModel
+@{
+    ViewBag.Title = "Thông tin cá nhân";
+}
+
+<div class="app-head">
+    <div>
+        <h1>Thông tin cá nhân</h1>
+        <p class="app-head-sub">Tên đăng nhập: <strong>@Model.Username</strong></p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="box">
+            <div class="box-body">
+                @using (Html.BeginForm("Profile", "Account", FormMethod.Post, new { novalidate = "novalidate" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "")
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.FullName, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                        @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", maxlength = "100", autocomplete = "name" })
+                        @Html.ValidationMessageFor(m => m.FullName)
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Email, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", maxlength = "100", autocomplete = "email", data_msg_email = "Email không hợp lệ" })
+                        @Html.ValidationMessageFor(m => m.Email)
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+                        <a href="@Url.Action("ChangePassword")" class="btn btn-outline-secondary">Đổi mật khẩu</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <section class="box" aria-labelledby="stats-title">
+            <div class="box-head"><h2 id="stats-title">Hoạt động của bạn</h2></div>
+            <div class="box-body">
+                <dl class="detail-list">
+                    <div><dt>Tham gia</dt><dd>@DisplayHelper.FormatDate(Model.CreatedDate)</dd></div>
+                    <div><dt>Danh sách</dt><dd>@Model.CategoryCount</dd></div>
+                    <div><dt>Công việc</dt><dd>@Model.TodoCount</dd></div>
+                    <div><dt>Đã hoàn thành</dt><dd>@Model.DoneCount (@DisplayHelper.Percent(Model.DoneCount, Model.TodoCount)%)</dd></div>
+                </dl>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

@@ -1,0 +1,182 @@
+﻿@model TodoListMVC.Models.ViewModels.DashboardViewModel
+@{
+    ViewBag.Title = "Tổng quan";
+    ViewBag.ActiveNav = "dashboard";
+    var today = DateTime.Today;
+    string firstName = string.IsNullOrWhiteSpace(Model.FullName) ? "bạn" : Model.FullName.Trim().Split(' ').Last();
+}
+
+<div class="app-head">
+    <div>
+        <h1>@DisplayHelper.Greeting(), @firstName</h1>
+        <p class="app-head-sub">@DisplayHelper.DayName(today), ngày @DisplayHelper.FormatDate(today)</p>
+    </div>
+    <div class="app-head-actions">
+        <a href="@Url.Action("Calendar", "Todo")" class="btn btn-outline-secondary btn-sm"><i class="bi bi-calendar3" aria-hidden="true"></i> Xem lịch</a>
+    </div>
+</div>
+
+<!-- Số liệu nhanh -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <a class="stat-box" href="@Url.Action("Index", "Todo", new { id = "", view = TodoViews.Today })">
+            <div class="stat-label">Cần làm hôm nay</div>
+            <div class="stat-value">@Model.DueTodayCount</div>
+            <div class="stat-note">việc chưa xong</div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a class="stat-box" href="@Url.Action("Index", "Todo", new { id = "", view = TodoViews.Overdue })">
+            <div class="stat-label">Quá hạn</div>
+            <div class="stat-value @(Model.OverdueCount > 0 ? "is-danger" : "")">@Model.OverdueCount</div>
+            <div class="stat-note">@(Model.OverdueCount > 0 ? "nên xử lý sớm" : "không có việc trễ")</div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a class="stat-box" href="@Url.Action("Index", "Todo", new { id = "", view = TodoViews.Open })">
+            <div class="stat-label">Đang làm</div>
+            <div class="stat-value">@Model.InProgress</div>
+            <div class="stat-note">@Model.NotStarted việc chưa bắt đầu</div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a class="stat-box" href="@Url.Action("Index", "Todo", new { id = "", view = TodoViews.Done })">
+            <div class="stat-label">Xong trong tuần</div>
+            <div class="stat-value">@Model.DoneThisWeek</div>
+            <div class="stat-note">tính từ thứ 2</div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="box" aria-labelledby="today-title">
+            <div class="box-head">
+                <h2 id="today-title"><i class="bi bi-sun" aria-hidden="true"></i> Hôm nay</h2>
+                <a href="@Url.Action("Index", "Todo", new { id = "", view = TodoViews.Today })">Xem tất cả</a>
+            </div>
+            @if (Model.Today.Count == 0)
+            {
+                <p class="box-empty mb-0">Không có việc nào hạn hôm nay. Thêm việc mới ở nút "Thêm công việc".</p>
+            }
+            else
+            {
+                <ul class="todo-list">
+                    @foreach (var t in Model.Today)
+                    {
+                        @Html.Partial("_TodoRow", t)
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="box" aria-labelledby="overdue-title">
+            <div class="box-head">
+                <h2 id="overdue-title"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Quá hạn</h2>
+                @if (Model.OverdueCount > Model.Overdue.Count)
+                {
+                    <a href="@Url.Action("Index", "Todo", new { id = "", view = TodoViews.Overdue })">Xem cả @Model.OverdueCount việc</a>
+                }
+            </div>
+            @if (Model.Overdue.Count == 0)
+            {
+                <p class="box-empty mb-0">Tuyệt! Bạn không có việc nào bị trễ hạn.</p>
+            }
+            else
+            {
+                <ul class="todo-list">
+                    @foreach (var t in Model.Overdue)
+                    {
+                        @Html.Partial("_TodoRow", t)
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="box" aria-labelledby="upcoming-title">
+            <div class="box-head">
+                <h2 id="upcoming-title"><i class="bi bi-calendar-week" aria-hidden="true"></i> 7 ngày tới</h2>
+                <a href="@Url.Action("Index", "Todo", new { id = "", view = TodoViews.Upcoming })">Xem tất cả</a>
+            </div>
+            @if (Model.Upcoming.Count == 0)
+            {
+                <p class="box-empty mb-0">Chưa có việc nào hạn trong 7 ngày tới.</p>
+            }
+            else
+            {
+                <ul class="todo-list">
+                    @foreach (var t in Model.Upcoming)
+                    {
+                        @Html.Partial("_TodoRow", t)
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+
+    <div class="col-lg-5">
+        <section class="box" aria-labelledby="progress-title">
+            <div class="box-head"><h2 id="progress-title">Tiến độ chung</h2></div>
+            <div class="box-body">
+                <div class="progress-label"><span>Đã hoàn thành</span><strong>@Model.Done/@Model.Total việc · @Model.Percent%</strong></div>
+                <div class="progress-line" role="progressbar" aria-label="Tỉ lệ hoàn thành" aria-valuenow="@Model.Percent" aria-valuemin="0" aria-valuemax="100">
+                    <span style="width: @Model.Percent%"></span>
+                </div>
+                <ul class="breakdown">
+                    <li><strong>@Model.NotStarted</strong> chưa làm</li>
+                    <li><strong>@Model.InProgress</strong> đang làm</li>
+                    <li><strong>@Model.Done</strong> hoàn thành</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="box" aria-labelledby="cat-title">
+            <div class="box-head">
+                <h2 id="cat-title">Theo danh sách</h2>
+                <a href="@Url.Action("Index", "Category")">Quản lý</a>
+            </div>
+            <div class="box-body">
+                @if (Model.Categories.Count == 0)
+                {
+                    <p class="text-muted mb-0">Chưa có danh sách nào.</p>
+                }
+                else
+                {
+                    <ul class="cat-progress">
+                        @foreach (var c in Model.Categories)
+                        {
+                            <li style="--cat-color: @c.Color">
+                                <div class="progress-label">
+                                    <a href="@Url.Action("Index", "Todo", new { id = c.CategoryId })"><span class="cat-dot" aria-hidden="true"></span>@c.CategoryName</a>
+                                    <span class="text-muted">@c.Done/@c.Total</span>
+                                </div>
+                                <div class="progress-line" role="progressbar" aria-label="Tiến độ @c.CategoryName" aria-valuenow="@c.Percent" aria-valuemin="0" aria-valuemax="100">
+                                    <span style="width: @c.Percent%"></span>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </section>
+
+        <section class="box" aria-labelledby="done-title">
+            <div class="box-head">
+                <h2 id="done-title"><i class="bi bi-check2-circle" aria-hidden="true"></i> Vừa hoàn thành</h2>
+            </div>
+            @if (Model.RecentlyDone.Count == 0)
+            {
+                <p class="box-empty mb-0">Chưa có việc nào hoàn thành.</p>
+            }
+            else
+            {
+                <ul class="todo-list">
+                    @foreach (var t in Model.RecentlyDone)
+                    {
+                        @Html.Partial("_TodoRow", t)
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+</div>

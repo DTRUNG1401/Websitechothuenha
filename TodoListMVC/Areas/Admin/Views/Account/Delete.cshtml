@@ -1,0 +1,41 @@
+﻿@model TodoListMVC.Models.ViewModels.AccountRow
+@{
+    ViewBag.Title = "Xóa tài khoản";
+    bool isSelf = ViewBag.IsSelf is bool && (bool)ViewBag.IsSelf;
+}
+
+<div class="card admin-card" style="max-width: 720px;">
+    <div class="card-body p-4">
+        <h2 class="h5">@Model.Username</h2>
+        <dl class="detail-list">
+            <div><dt>Họ tên</dt><dd>@Model.FullName</dd></div>
+            <div><dt>Email</dt><dd>@Model.Email</dd></div>
+            <div><dt>Ngày tạo</dt><dd>@DisplayHelper.FormatDateTime(Model.CreatedDate)</dd></div>
+            <div><dt>Dữ liệu</dt><dd>@Model.CategoryCount danh sách, @Model.TodoCount công việc (@Model.DoneCount đã xong)</dd></div>
+        </dl>
+
+        @if (isSelf || Model.IsAdmin)
+        {
+            <div class="alert alert-warning mt-4">
+                <strong>Không thể xóa!</strong>
+                @(isSelf ? "Đây là tài khoản bạn đang đăng nhập." : "Tài khoản này đang có quyền quản trị, hãy bỏ quyền quản trị trước.")
+            </div>
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Quay lại</a>
+        }
+        else
+        {
+            <div class="alert alert-warning mt-4">
+                Xóa tài khoản này? Toàn bộ @Model.CategoryCount danh sách và @Model.TodoCount công việc của tài khoản cũng bị xóa.
+                Thao tác không thể hoàn tác.
+            </div>
+            using (Html.BeginForm("Delete", "Account", new { id = Model.AccountId }, FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="form-actions mt-0">
+                    <button type="submit" class="btn btn-danger">Xóa tài khoản</button>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Hủy</a>
+                </div>
+            }
+        }
+    </div>
+</div>

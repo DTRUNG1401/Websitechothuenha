@@ -1,0 +1,80 @@
+﻿@model TodoListMVC.Models.ViewModels.SidebarViewModel
+@*
+    Menu bên trái của trang người dùng (gọi bằng child action CategoryController.Sidebar).
+    Mục "Danh sách" liệt kê các danh sách công việc kèm số việc chưa xong.
+*@
+@functions {
+    string Active(string key)
+    {
+        return Model.Active == key ? "active" : "";
+    }
+    string Current(string key)
+    {
+        return Model.Active == key ? "page" : null;
+    }
+}
+<div class="offcanvas-lg offcanvas-start app-offcanvas" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
+    <div class="offcanvas-header border-bottom">
+        <h2 class="h6 mb-0" id="appSidebarLabel">Menu</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Đóng menu"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column p-0 w-100">
+        <nav class="side-nav" aria-label="Menu công việc">
+            <a class="nav-link @Active("dashboard")" href="@Url.Action("Index", "Dashboard", new { area = "" })" aria-current="@Current("dashboard")">
+                <i class="bi bi-grid" aria-hidden="true"></i><span class="nav-text">Tổng quan</span>
+            </a>
+            <a class="nav-link @Active(TodoViews.Today)" href="@Url.Action("Index", "Todo", new { area = "", id = "", view = TodoViews.Today })" aria-current="@Current(TodoViews.Today)">
+                <i class="bi bi-sun" aria-hidden="true"></i><span class="nav-text">Hôm nay</span>
+                @if (Model.TodayCount > 0)
+                {
+                    <span class="nav-count" title="Việc chưa xong có hạn hôm nay">@Model.TodayCount</span>
+                }
+            </a>
+            <a class="nav-link @Active(TodoViews.Upcoming)" href="@Url.Action("Index", "Todo", new { area = "", id = "", view = TodoViews.Upcoming })" aria-current="@Current(TodoViews.Upcoming)">
+                <i class="bi bi-calendar-week" aria-hidden="true"></i><span class="nav-text">7 ngày tới</span>
+            </a>
+            <a class="nav-link @Active(TodoViews.Overdue)" href="@Url.Action("Index", "Todo", new { area = "", id = "", view = TodoViews.Overdue })" aria-current="@Current(TodoViews.Overdue)">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span class="nav-text">Quá hạn</span>
+                @if (Model.OverdueCount > 0)
+                {
+                    <span class="nav-count nav-count-danger" title="Việc quá hạn">@Model.OverdueCount</span>
+                }
+            </a>
+            <a class="nav-link @Active(TodoViews.All)" href="@Url.Action("Index", "Todo", new { area = "", id = "" })" aria-current="@Current(TodoViews.All)">
+                <i class="bi bi-list-task" aria-hidden="true"></i><span class="nav-text">Tất cả công việc</span>
+            </a>
+            <a class="nav-link @Active("calendar")" href="@Url.Action("Calendar", "Todo", new { area = "" })" aria-current="@Current("calendar")">
+                <i class="bi bi-calendar3" aria-hidden="true"></i><span class="nav-text">Lịch</span>
+            </a>
+            <a class="nav-link @Active(TodoViews.Done)" href="@Url.Action("Index", "Todo", new { area = "", id = "", view = TodoViews.Done })" aria-current="@Current(TodoViews.Done)">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i><span class="nav-text">Đã hoàn thành</span>
+            </a>
+
+            <div class="nav-label">
+                <span>Danh sách</span>
+                <a href="@Url.Action("Create", "Category", new { area = "" })" title="Tạo danh sách mới" aria-label="Tạo danh sách mới"><i class="bi bi-plus-lg" aria-hidden="true"></i></a>
+            </div>
+            @foreach (var c in Model.Categories)
+            {
+                string key = "cat-" + c.CategoryId;
+                <a class="nav-link @Active(key)" href="@Url.Action("Index", "Todo", new { area = "", id = c.CategoryId })" aria-current="@Current(key)">
+                    <span class="cat-dot" style="--cat-color: @c.Color" aria-hidden="true"></span>
+                    <span class="nav-text">@c.CategoryName</span>
+                    @if (c.Open > 0)
+                    {
+                        <span class="nav-count" title="Việc chưa xong">@c.Open</span>
+                    }
+                </a>
+            }
+            <a class="nav-link @Active("categories")" href="@Url.Action("Index", "Category", new { area = "" })" aria-current="@Current("categories")">
+                <i class="bi bi-folder2" aria-hidden="true"></i><span class="nav-text">Quản lý danh sách</span>
+            </a>
+        </nav>
+        @if (Model.IsAdmin)
+        {
+            <div class="side-footer">
+                <a href="@Url.Action("Index", "Dashboard", new { area = "Admin" })"><i class="bi bi-shield-lock" aria-hidden="true"></i> Trang quản trị</a>
+            </div>
+        }
+    </div>
+</div>

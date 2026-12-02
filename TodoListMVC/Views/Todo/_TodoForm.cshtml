@@ -1,0 +1,77 @@
+﻿@model TodoListMVC.Models.ViewModels.TodoFormViewModel
+@*
+    Form dùng chung cho Thêm / Sửa công việc (gọi từ Create.cshtml và Edit.cshtml).
+    Máy tính: 2 cột – thông tin chính bên trái, hạn và mức ưu tiên bên phải.
+*@
+@Html.AntiForgeryToken()
+@Html.HiddenFor(m => m.TodoId)
+@Html.ValidationSummary(true, "")
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="box">
+            <div class="box-body">
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Title, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                    @Html.TextBoxFor(m => m.Title, new { @class = "form-control", maxlength = "200", placeholder = "VD: Nộp báo cáo đồ án", autofocus = "autofocus" })
+                    @Html.ValidationMessageFor(m => m.Title)
+                </div>
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.CategoryId, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                    @Html.DropDownListFor(m => m.CategoryId, (SelectList)ViewBag.Categories, "Chọn danh sách", new { @class = "form-select" })
+                    @Html.ValidationMessageFor(m => m.CategoryId)
+                </div>
+                <div>
+                    @Html.LabelFor(m => m.Description, new { @class = "form-label" }) <span class="text-muted fw-normal small">(không bắt buộc)</span>
+                    @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 7, maxlength = "4000", placeholder = "Chi tiết, đường link, những điều cần nhớ..." })
+                    @Html.ValidationMessageFor(m => m.Description)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="box">
+            <div class="box-body">
+                <h2 class="form-section-title">Hạn hoàn thành</h2>
+                <div class="row g-2 mb-1">
+                    <div class="col-7">
+                        @Html.LabelFor(m => m.DueDate, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.DueDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                    </div>
+                    <div class="col-5">
+                        @Html.LabelFor(m => m.DueTime, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.DueTime, "{0:hh\\:mm}", new { @class = "form-control", type = "time" })
+                    </div>
+                </div>
+                @Html.ValidationMessageFor(m => m.DueDate)
+                @Html.ValidationMessageFor(m => m.DueTime)
+                <div class="form-text mb-4">Bỏ trống ngày nếu công việc không có hạn. Không chọn giờ = cả ngày.</div>
+
+                <fieldset class="mb-4">
+                    <legend class="form-label">Mức ưu tiên<span class="required-mark" aria-hidden="true">*</span></legend>
+                    <div class="choice-group">
+                        @for (int i = 0; i < TodoPriority.All.Length; i++)
+                        {
+                            string p = TodoPriority.All[i];
+                            @Html.RadioButtonFor(m => m.Priority, p, new { @class = "btn-check", id = "Priority_" + i })
+                            <label class="btn btn-outline-secondary btn-sm btn-choice" for="@("Priority_" + i)"><span class="prio @DisplayHelper.PriorityCss(p)">@p</span></label>
+                        }
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Priority)
+                </fieldset>
+
+                <div>
+                    @Html.LabelFor(m => m.Status, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                    @Html.DropDownListFor(m => m.Status, (SelectList)ViewBag.Statuses, new { @class = "form-select" })
+                    @Html.ValidationMessageFor(m => m.Status)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="form-actions">
+    <button type="submit" class="btn btn-primary">@(Model.IsEdit ? "Lưu thay đổi" : "Thêm công việc")</button>
+    <a href="@(Model.IsEdit ? Url.Action("Details", new { id = Model.TodoId }) : Url.Action("Index"))" class="btn btn-outline-secondary">Hủy</a>
+</div>

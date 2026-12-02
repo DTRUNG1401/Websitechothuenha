@@ -1,0 +1,173 @@
+﻿@model TodoListMVC.Models.ViewModels.TodoListViewModel
+@{
+    ViewBag.Title = Model.PageTitle;
+    ViewBag.SearchKeyword = Model.Keyword;
+    var category = Model.CurrentCategory;
+    // Tô sáng mục menu trái: danh sách đang xem, hoặc tab (Hôm nay, Quá hạn...) khi xem tất cả
+    ViewBag.ActiveNav = category != null ? "cat-" + category.CategoryId : (Model.Date.HasValue ? "calendar" : Model.View);
+    string currentUrl = Request.RawUrl;
+    int total = Model.CountOf(TodoViews.All);
+    int open = Model.CountOf(TodoViews.Open);
+    var viewData = new ViewDataDictionary { { "HideCategory", category != null } };
+    string dateValue = Model.Date.HasValue ? Model.Date.Value.ToString("yyyy-MM-dd") : null;
+
+    // URL giữ nguyên các bộ lọc khác khi đổi tab / trang
+    Func<string, int, string> listUrl = (v, p) => Url.Action("Index", new
+    {
+        id = Model.CurrentCategoryId,
+        view = v == TodoViews.All ? null : v,
+        keyword = Model.Keyword,
+        priority = Model.Priority,
+        sort = Model.Sort == TodoSorts.DueDate ? null : Model.Sort,
+        date = dateValue,
+        page = p > 1 ? (int?)p : null
+    });
+}
+
+<div class="app-head">
+    <div>
+        <h1>
+            @if (category != null)
+            {
+                <span class="cat-dot" style="--cat-color: @category.Color" aria-hidden="true"></span>
+            }
+            @Model.PageTitle
+        </h1>
+        <p class="app-head-sub">@total công việc · @open chưa xong</p>
+    </div>
+    <div class="app-head-actions">
+        @if (category != null)
+        {
+            <a href="@Url.Action("Edit", "Category", new { id = category.CategoryId })" class="btn btn-outline-secondary btn-sm">Sửa danh sách</a>
+        }
+        <a href="@Url.Action("Export", new { id = Model.CurrentCategoryId, view = Model.View, keyword = Model.Keyword, priority = Model.Priority, sort = Model.Sort, date = dateValue })" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-download" aria-hidden="true"></i> Xuất Excel
+        </a>
+    </div>
+</div>
+
+<!-- Thêm nhanh: chỉ cần gõ tên rồi Enter -->
+@using (Html.BeginForm("QuickAdd", "Todo", FormMethod.Post, new { @class = "quick-add", novalidate = "novalidate", aria_label = "Thêm nhanh công việc" }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="QuickAdd.ReturnUrl" value="@currentUrl" />
+    <div class="qa-title">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+        <label class="visually-hidden" for="QuickAdd_Title">Tên công việc mới</label>
+        @Html.TextBoxFor(m => m.QuickAdd.Title, new { @class = "form-control", placeholder = "Thêm công việc, VD: Nộp báo cáo tuần", maxlength = "200", autocomplete = "off", data_quick_add = "" })
+    </div>
+    if (category != null)
+    {
+        @Html.HiddenFor(m => m.QuickAdd.CategoryId)
+    }
+    else
+    {
+        <div class="qa-cat">
+            <label class="visually-hidden" for="QuickAdd_CategoryId">Danh sách</label>
+            @Html.DropDownListFor(m => m.QuickAdd.CategoryId, new SelectList(Model.Categories, "CategoryId", "CategoryName", Model.QuickAdd.CategoryId ?? (Model.Categories.Count > 0 ? (int?)Model.Categories[0].CategoryId : null)), new { @class = "form-select" })
+        </div>
+    }
+    <div class="qa-date">
+        <label class="visually-hidden" for="QuickAdd_DueDate">Hạn (không bắt buộc)</label>
+        @Html.TextBoxFor(m => m.QuickAdd.DueDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", title = "Hạn (không bắt buộc)" })
+    </div>
+    <button type="submit" class="btn btn-primary">Thêm</button>
+}
+
+<!-- Tab: tất cả, chưa xong, hôm nay, 7 ngày tới, quá hạn, đã xong -->
+<nav aria-label="Lọc theo tình trạng">
+    <ul class="view-tabs">
+        @foreach (var tab in TodoViews.Tabs)
+        {
+            bool on = Model.View == tab[0];
+            <li>
+                <a href="@listUrl(tab[0], 1)" class="@(on ? "active" : "")" aria-current="@(on ? "page" : null)">
+                    @tab[1] <span class="count">@Model.CountOf(tab[0])</span>
+                </a>
+            </li>
+        }
+    </ul>
+</nav>
+
+<!-- Tìm kiếm, lọc mức ưu tiên, sắp xếp -->
+<form action="@Url.Action("Index", new { id = Model.CurrentCategoryId })" method="get" class="filter-bar" role="search" aria-label="Lọc công việc">
+    @if (Model.View != TodoViews.All)
+    {
+        <input type="hidden" name="view" value="@Model.View" />
+    }
+    @if (Model.Date.HasValue)
+    {
+        <input type="hidden" name="date" value="@dateValue" />
+    }
+    <div class="fb-keyword">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <label class="visually-hidden" for="keyword">Từ khóa</label>
+        <input type="search" id="keyword" name="keyword" value="@Model.Keyword" class="form-control form-control-sm" placeholder="Tìm trong tên và ghi chú" maxlength="100" />
+    </div>
+    <label class="visually-hidden" for="priority">Mức ưu tiên</label>
+    <select id="priority" name="priority" class="form-select form-select-sm" data-auto-submit>
+        <option value="">Mọi mức ưu tiên</option>
+        @foreach (var p in TodoPriority.All)
+        {
+            <option value="@p" selected="@(Model.Priority == p)">Ưu tiên @p.ToLower()</option>
+        }
+    </select>
+    <label class="visually-hidden" for="sort">Sắp xếp</label>
+    <select id="sort" name="sort" class="form-select form-select-sm" data-auto-submit>
+        @foreach (var s in TodoSorts.All)
+        {
+            <option value="@s[0]" selected="@(Model.Sort == s[0])">@s[1]</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-outline-secondary btn-sm">Lọc</button>
+    @if (Model.HasFilter)
+    {
+        <a href="@Url.Action("Index", new { id = Model.CurrentCategoryId, view = Model.View == TodoViews.All ? null : Model.View })" class="btn btn-link btn-sm">Xóa lọc</a>
+    }
+</form>
+
+@if (Model.Date.HasValue)
+{
+    <p class="filter-chip">
+        <i class="bi bi-calendar3" aria-hidden="true"></i> Hạn ngày @DisplayHelper.DayName(Model.Date.Value) @DisplayHelper.FormatDate(Model.Date.Value)
+        <a href="@Url.Action("Calendar", new { year = Model.Date.Value.Year, month = Model.Date.Value.Month })">Về lịch</a>
+    </p>
+}
+
+@if (Model.Todos.Count == 0)
+{
+    <div class="empty-state">
+        <i class="bi @(Model.View == TodoViews.Overdue ? "bi-emoji-smile" : "bi-check2-square")" aria-hidden="true"></i>
+        @if (Model.HasFilter)
+        {
+            <h2>Không có công việc phù hợp</h2>
+            <p class="mb-0">Thử bỏ bớt điều kiện lọc hoặc tìm với từ khóa khác.</p>
+        }
+        else if (Model.View == TodoViews.Overdue)
+        {
+            <h2>Không có việc quá hạn</h2>
+            <p class="mb-0">Bạn đang theo kịp mọi việc. Tiếp tục nhé!</p>
+        }
+        else if (Model.View == TodoViews.Done)
+        {
+            <h2>Chưa có việc nào hoàn thành</h2>
+            <p class="mb-0">Bấm vào ô tròn bên trái một công việc để đánh dấu hoàn thành.</p>
+        }
+        else
+        {
+            <h2>Chưa có công việc nào ở đây</h2>
+            <p class="mb-0">Gõ tên công việc vào ô "Thêm công việc" phía trên rồi bấm Enter.</p>
+        }
+    </div>
+}
+else
+{
+    <ul class="todo-list" aria-label="Danh sách công việc">
+        @foreach (var todo in Model.Todos)
+        {
+            @Html.Partial("_TodoRow", todo, viewData)
+        }
+    </ul>
+    <p class="small text-muted mt-2 mb-0">Hiển thị @Model.Todos.FirstItemOnPage – @Model.Todos.LastItemOnPage trong @Model.Todos.TotalItemCount công việc.</p>
+    @Html.Partial("_Pager", new PagerModel(Model.Todos.PageNumber, Model.Todos.PageCount, p => listUrl(Model.View, p)))
+}

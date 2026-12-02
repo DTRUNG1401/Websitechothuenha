@@ -1,0 +1,48 @@
+﻿@model List<TodoListMVC.Models.ViewModels.CategorySummary>
+@{
+    ViewBag.Title = "Danh sách của tôi";
+    ViewBag.ActiveNav = "categories";
+}
+
+<div class="app-head">
+    <div>
+        <h1>Danh sách của tôi</h1>
+        <p class="app-head-sub">Nhóm công việc theo chủ đề: học tập, công việc, cá nhân... (@Model.Count danh sách)</p>
+    </div>
+    <div class="app-head-actions">
+        <a href="@Url.Action("Create")" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg" aria-hidden="true"></i> Danh sách mới</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    @foreach (var c in Model)
+    {
+        <div class="col-sm-6 col-xl-4">
+            <article class="cat-card" style="--cat-color: @c.Color">
+                <h2><a href="@Url.Action("Index", "Todo", new { id = c.CategoryId })">@c.CategoryName</a></h2>
+                <p class="cat-card-meta">
+                    @c.Total công việc · @c.Open chưa xong
+                    @if (c.Overdue > 0)
+                    {
+                        <span class="text-danger fw-semibold">· @c.Overdue quá hạn</span>
+                    }
+                </p>
+                <div class="progress-label"><span>Hoàn thành</span><strong>@c.Percent%</strong></div>
+                <div class="progress-line" role="progressbar" aria-label="Tiến độ @c.CategoryName" aria-valuenow="@c.Percent" aria-valuemin="0" aria-valuemax="100">
+                    <span style="width: @c.Percent%"></span>
+                </div>
+                <div class="cat-card-actions">
+                    <a href="@Url.Action("Index", "Todo", new { id = c.CategoryId })" class="btn btn-outline-primary btn-sm">Mở</a>
+                    <a href="@Url.Action("Edit", new { id = c.CategoryId })" class="btn btn-outline-secondary btn-sm">Sửa</a>
+                    <a href="@Url.Action("Delete", new { id = c.CategoryId })" class="btn btn-outline-danger btn-sm">Xóa</a>
+                </div>
+            </article>
+        </div>
+    }
+    <div class="col-sm-6 col-xl-4">
+        <a class="cat-card-new" href="@Url.Action("Create")">
+            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+            Tạo danh sách mới
+        </a>
+    </div>
+</div>

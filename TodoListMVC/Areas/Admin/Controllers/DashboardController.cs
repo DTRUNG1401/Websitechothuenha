@@ -1,0 +1,59 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
+using System.Web.Mvc;
+using TodoListMVC.Models;
+using TodoListMVC.Models.ViewModels;
+
+namespace TodoListMVC.Areas.Admin.Controllers
+{
+    public class DashboardController : AdminBaseController
+    {
+        // GET: /Admin - Số liệu toàn hệ thống
+        public ActionResult Index()
+        {
+            DateTime now = DateTime.Now;
+            DateTime from = now.Date.AddDays(-6);
+
+            // Số việc tạo / hoàn thành theo ngày (GROUP BY ngày, DbFunctions.TruncateTime bỏ phần giờ)
+            var created = db.TodoItems
+                .Where(t => t.CreatedDate >= from)
+                .GroupBy(t => DbFunctions.TruncateTime(t.CreatedDate))
+                .Select(g => new { Day = g.Key, Count = g.Count() })
+                .ToList();
+            var completed = db.TodoItems
+                .Where(t => t.CompletedDate >= from)
+                .GroupBy(t => DbFunctions.TruncateTime(t.CompletedDate))
+                .Select(g => new { Day = g.Key, Count = g.Count() })
+                .ToList();
+
+            var activity = new List<DailyActivity>();
+            for (int i = 0; i < 7; i++)
+            {
+                DateTime day = from.AddDays(i);
+                activity.Add(new DailyActivity
+                {
+                    Date = day,
+                    Created = created.Where(c => c.Day == day).Select(c => c.Count).FirstOrDefault(),
+                    Completed = completed.Where(c => c.Day == day).Select(c => c.Count).FirstOrDefault()
+                });
+            }
+
+            DateTime newFrom = now.AddDays(-7);
+            var model = new AdminDashboardViewModel
+            {
+                TotalAccounts = db.Accounts.Count(),
+                AdminAccounts = db.Accounts.Count(a => a.IsAdmin),
+                LockedAccounts = db.Accounts.Count(a => a.IsLocked),
+                NewAccounts7Days = db.Accounts.Count(a => a.CreatedDate >= newFrom),
+                TotalTodos = db.TodoItems.Count(),
+                DoneTodos = db.TodoItems.Count(t => t.Status == TodoStatus.Done),
+                OverdueTodos = db.TodoItems.Count(t => t.Status != TodoStatus.Done && t.DueDate < now),
+                NewestAccounts = db.Accounts.OrderByDescending(a => a.CreatedDate).ThenByDescending(a => a.AccountId).Take(5).ToList(),
+                Activity = activity
+            };
+            return View(model);
+        }
+    }
+}

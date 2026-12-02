@@ -1,0 +1,52 @@
+﻿@model TodoListMVC.Models.ViewModels.RegisterViewModel
+@{
+    ViewBag.Title = "Đăng ký";
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+}
+
+<div class="container auth-wrap">
+    <main class="auth-card" aria-labelledby="register-title">
+        <h1 id="register-title">Tạo tài khoản</h1>
+        <p class="text-muted small mb-4">Miễn phí. Mỗi tài khoản có danh sách công việc riêng, người khác không xem được.</p>
+
+        @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { novalidate = "novalidate" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "")
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.FullName, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", maxlength = "100", autocomplete = "name", autofocus = "autofocus" })
+                @Html.ValidationMessageFor(m => m.FullName)
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Email, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", maxlength = "100", autocomplete = "email", data_msg_email = "Email không hợp lệ" })
+                @Html.ValidationMessageFor(m => m.Email)
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Username, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                @Html.TextBoxFor(m => m.Username, new { @class = "form-control", maxlength = "50", autocomplete = "username", placeholder = "VD: minhanh_2005" })
+                @Html.ValidationMessageFor(m => m.Username)
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Password, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", autocomplete = "new-password", aria_describedby = "passwordHelp" })
+                <div class="form-text" id="passwordHelp">Tối thiểu 6 ký tự.</div>
+                @Html.ValidationMessageFor(m => m.Password)
+            </div>
+            <div class="mb-4">
+                @Html.LabelFor(m => m.ConfirmPassword, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", autocomplete = "new-password" })
+                @Html.ValidationMessageFor(m => m.ConfirmPassword)
+            </div>
+            <button type="submit" class="btn btn-accent w-100">Đăng ký</button>
+        }
+
+        <p class="auth-switch mb-0">Đã có tài khoản? <a href="@Url.Action("Login")">Đăng nhập</a></p>
+    </main>
+</div>
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

@@ -1,0 +1,172 @@
+﻿@model TodoListMVC.Models.ViewModels.TodoDetailsViewModel
+@{
+    var todo = Model.Todo;
+    ViewBag.Title = todo.Title;
+    ViewBag.ActiveNav = "cat-" + todo.CategoryId;
+    bool done = todo.IsDone;
+    bool overdue = todo.IsOverdue;
+    string currentUrl = Request.RawUrl;
+    bool hasSubTaskError = !ViewData.ModelState.IsValid;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Todo", new { id = "" })">Công việc</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Todo", new { id = todo.CategoryId })">@todo.Category.CategoryName</a></li>
+        <li class="breadcrumb-item active text-truncate" aria-current="page">@todo.Title</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="box" aria-labelledby="todo-title">
+            <div class="box-body">
+                <div class="todo-detail-head @(done ? "is-done" : "")">
+                    @using (Html.BeginForm("ToggleComplete", "Todo", new { id = todo.TodoId }, FormMethod.Post, new { @class = "todo-check-form" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="@currentUrl" />
+                        <button type="submit" class="todo-check todo-check-lg" aria-pressed="@(done ? "true" : "false")" title="@(done ? "Đánh dấu chưa xong" : "Đánh dấu hoàn thành")">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i>
+                            <span class="visually-hidden">@(done ? "Đánh dấu chưa xong" : "Đánh dấu hoàn thành")</span>
+                        </button>
+                    }
+                    <div>
+                        <h1 id="todo-title">@todo.Title</h1>
+                        <div class="label-row">
+                            <span class="status @DisplayHelper.StatusCss(todo.Status)">@todo.Status</span>
+                            @if (overdue)
+                            {
+                                <span class="status status-overdue">Quá hạn</span>
+                            }
+                            <span class="prio @DisplayHelper.PriorityCss(todo.Priority)">Ưu tiên @todo.Priority.ToLower()</span>
+                        </div>
+                    </div>
+                </div>
+
+                <dl class="detail-list mt-4">
+                    <div>
+                        <dt>Danh sách</dt>
+                        <dd><a href="@Url.Action("Index", "Todo", new { id = todo.CategoryId })" class="d-inline-flex align-items-center gap-2"><span class="cat-dot" style="--cat-color: @todo.Category.Color" aria-hidden="true"></span>@todo.Category.CategoryName</a></dd>
+                    </div>
+                    <div>
+                        <dt>Hạn hoàn thành</dt>
+                        <dd class="@(overdue ? "text-danger fw-semibold" : "")">@DisplayHelper.FormatDueLong(todo.DueDate)</dd>
+                    </div>
+                    <div><dt>Ngày tạo</dt><dd>@DisplayHelper.FormatDateTime(todo.CreatedDate) (@DisplayHelper.TimeAgo(todo.CreatedDate))</dd></div>
+                    @if (todo.CompletedDate.HasValue)
+                    {
+                        <div><dt>Hoàn thành lúc</dt><dd>@DisplayHelper.FormatDateTime(todo.CompletedDate.Value)</dd></div>
+                    }
+                </dl>
+
+                <h2 class="form-section-title mt-4">Ghi chú</h2>
+                @if (string.IsNullOrWhiteSpace(todo.Description))
+                {
+                    <p class="text-muted mb-0">Chưa có ghi chú. Bấm "Sửa" để thêm.</p>
+                }
+                else
+                {
+                    @* Giữ xuống dòng bằng CSS (white-space: pre-line); Razor tự mã hóa HTML nên chống được XSS *@
+                    <p class="note-text">@todo.Description</p>
+                }
+            </div>
+        </section>
+
+        <!-- ===== VIỆC CON ===== -->
+        <section class="box" id="viec-con" aria-labelledby="subtask-title">
+            <div class="box-head">
+                <h2 id="subtask-title"><i class="bi bi-list-check" aria-hidden="true"></i> Việc con</h2>
+                @if (Model.SubTasks.Count > 0)
+                {
+                    <span class="small text-muted">@Model.SubTasksDone/@Model.SubTasks.Count đã xong</span>
+                }
+            </div>
+            <div class="box-body">
+                @if (Model.SubTasks.Count > 0)
+                {
+                    <div class="progress-line mb-3" role="progressbar" aria-label="Tiến độ việc con" aria-valuenow="@Model.Percent" aria-valuemin="0" aria-valuemax="100">
+                        <span style="width: @Model.Percent%"></span>
+                    </div>
+                    <ul class="subtask-list">
+                        @foreach (var s in Model.SubTasks)
+                        {
+                            <li class="@(s.IsDone ? "is-done" : "")">
+                                @using (Html.BeginForm("ToggleSubTask", "Todo", new { id = s.SubTaskId }, FormMethod.Post))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="todo-check" aria-pressed="@(s.IsDone ? "true" : "false")">
+                                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                        <span class="visually-hidden">@(s.IsDone ? "Bỏ đánh dấu: " : "Đánh dấu xong: ")@s.Title</span>
+                                    </button>
+                                }
+                                <span class="subtask-title">@s.Title</span>
+                                @using (Html.BeginForm("DeleteSubTask", "Todo", new { id = s.SubTaskId }, FormMethod.Post, new { data_confirm = "Xóa việc con \"" + s.Title + "\"?" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="icon-btn" title="Xóa việc con">
+                                        <i class="bi bi-x-lg" aria-hidden="true"></i><span class="visually-hidden">Xóa việc con: @s.Title</span>
+                                    </button>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Chia công việc thành các bước nhỏ để dễ theo dõi tiến độ.</p>
+                }
+
+                @using (Html.BeginForm("AddSubTask", "Todo", FormMethod.Post, new { novalidate = "novalidate", id = "subTaskForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.NewSubTask.TodoId)
+                    <div class="subtask-add">
+                        <label class="visually-hidden" for="NewSubTask_Title">Việc con mới</label>
+                        @Html.TextBoxFor(m => m.NewSubTask.Title, new { @class = "form-control", placeholder = "Thêm việc con, VD: Chụp hình chương 3", maxlength = "200", autocomplete = "off" })
+                        <button type="submit" class="btn btn-outline-primary">Thêm</button>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.NewSubTask.Title)
+                }
+            </div>
+        </section>
+    </div>
+
+    <!-- ===== THAO TÁC ===== -->
+    <div class="col-lg-4">
+        <section class="box" aria-labelledby="status-title">
+            <div class="box-head"><h2 id="status-title">Trạng thái</h2></div>
+            <div class="box-body">
+                <div class="status-switch">
+                    @foreach (var st in TodoStatus.All)
+                    {
+                        using (Html.BeginForm("SetStatus", "Todo", new { id = todo.TodoId, status = st }, FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-secondary btn-sm" aria-pressed="@(todo.Status == st ? "true" : "false")">@st</button>
+                        }
+                    }
+                </div>
+            </div>
+        </section>
+        <section class="box" aria-labelledby="action-title">
+            <div class="box-head"><h2 id="action-title">Thao tác</h2></div>
+            <div class="box-body d-grid gap-2">
+                <a href="@Url.Action("Edit", new { id = todo.TodoId })" class="btn btn-primary">Sửa công việc</a>
+                <a href="@Url.Action("Delete", new { id = todo.TodoId })" class="btn btn-outline-danger">Xóa công việc</a>
+                <a href="@Url.Action("Index", new { id = todo.CategoryId })" class="btn btn-outline-secondary">Về danh sách @todo.Category.CategoryName</a>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+    @if (hasSubTaskError)
+    {
+        <script>
+            // Có lỗi nhập liệu ở form việc con: cuộn tới phần việc con
+            document.getElementById('viec-con').scrollIntoView();
+        </script>
+    }
+}

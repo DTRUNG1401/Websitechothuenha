@@ -1,0 +1,22 @@
+﻿@model TodoListMVC.Models.ViewModels.CategoryFormViewModel
+@{
+    ViewBag.Title = "Sửa danh sách";
+    ViewBag.ActiveNav = "cat-" + Model.CategoryId;
+}
+
+<div class="app-head">
+    <h1>Sửa danh sách</h1>
+</div>
+
+<div class="box" style="max-width: 560px;">
+    <div class="box-body">
+        @using (Html.BeginForm("Edit", "Category", new { id = Model.CategoryId }, FormMethod.Post, new { novalidate = "novalidate" }))
+        {
+            @Html.Partial("_CategoryForm", Model)
+        }
+    </div>
+</div>
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

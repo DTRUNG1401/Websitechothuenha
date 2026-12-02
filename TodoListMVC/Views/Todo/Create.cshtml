@@ -1,0 +1,20 @@
+﻿@model TodoListMVC.Models.ViewModels.TodoFormViewModel
+@{
+    ViewBag.Title = "Thêm công việc";
+}
+
+<div class="app-head">
+    <div>
+        <h1>Thêm công việc</h1>
+        <p class="app-head-sub">Chỉ tên và danh sách là bắt buộc, các mục khác có thể bổ sung sau.</p>
+    </div>
+</div>
+
+@using (Html.BeginForm("Create", "Todo", FormMethod.Post, new { novalidate = "novalidate" }))
+{
+    @Html.Partial("_TodoForm", Model)
+}
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

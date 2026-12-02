@@ -1,0 +1,141 @@
+﻿@model TodoListMVC.Models.ViewModels.AdminAccountListViewModel
+@{
+    ViewBag.Title = "Tài khoản người dùng";
+    string currentUrl = Request.RawUrl;
+    int currentId = ViewBag.CurrentAccountId is int ? (int)ViewBag.CurrentAccountId : 0;
+}
+
+<!-- Lọc: tất cả / bị khóa / quản trị viên -->
+<nav aria-label="Lọc tài khoản">
+    <ul class="status-tabs">
+        <li><a href="@Url.Action("Index", new { keyword = Model.Keyword })" class="@(Model.Filter == null ? "active" : "")" aria-current="@(Model.Filter == null ? "page" : null)">Tất cả <span class="count">@Model.TotalCount</span></a></li>
+        <li><a href="@Url.Action("Index", new { keyword = Model.Keyword, filter = "khoa" })" class="@(Model.Filter == "khoa" ? "active" : "")" aria-current="@(Model.Filter == "khoa" ? "page" : null)">Bị khóa <span class="count">@Model.LockedCount</span></a></li>
+        <li><a href="@Url.Action("Index", new { keyword = Model.Keyword, filter = "quan-tri" })" class="@(Model.Filter == "quan-tri" ? "active" : "")" aria-current="@(Model.Filter == "quan-tri" ? "page" : null)">Quản trị viên <span class="count">@Model.AdminCount</span></a></li>
+    </ul>
+</nav>
+
+<div class="card admin-card">
+    <div class="card-header">
+        <span>Danh sách tài khoản <span class="header-note">(@Model.Accounts.TotalItemCount)</span></span>
+    </div>
+
+    <form action="@Url.Action("Index")" method="get" class="admin-filter" role="search">
+        @if (Model.Filter != null)
+        {
+            <input type="hidden" name="filter" value="@Model.Filter" />
+        }
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6 col-lg-5">
+                <label for="keyword" class="form-label">Tìm tài khoản</label>
+                <input type="search" id="keyword" name="keyword" value="@Model.Keyword" class="form-control form-control-sm" placeholder="Tên đăng nhập, họ tên hoặc email" maxlength="100" />
+            </div>
+            <div class="col-md-6 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm">Tìm</button>
+                @if (Model.Keyword != null)
+                {
+                    <a href="@Url.Action("Index", new { filter = Model.Filter })" class="btn btn-outline-secondary btn-sm">Xóa tìm kiếm</a>
+                }
+            </div>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-admin">
+            <thead>
+                <tr>
+                    <th scope="col">Tài khoản</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Ngày tạo</th>
+                    <th scope="col" class="num">Danh sách</th>
+                    <th scope="col" class="num">Công việc</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col" class="actions">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Accounts.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Không có tài khoản nào phù hợp.</td></tr>
+                }
+                @foreach (var a in Model.Accounts)
+                {
+                    bool isSelf = a.AccountId == currentId;
+                    <tr>
+                        <td>
+                            <div class="cell-title">@a.Username @(isSelf ? "(bạn)" : "")</div>
+                            <div class="cell-sub">@a.FullName</div>
+                        </td>
+                        <td class="cell-truncate"><span title="@a.Email">@a.Email</span></td>
+                        <td class="text-nowrap cell-sub">@DisplayHelper.FormatDate(a.CreatedDate)</td>
+                        <td class="num">@a.CategoryCount</td>
+                        <td class="num" title="Đã xong / tổng số">@a.DoneCount / @a.TodoCount</td>
+                        <td class="text-nowrap">
+                            @if (a.IsAdmin)
+                            {
+                                <span class="status status-admin">Quản trị</span>
+                            }
+                            @if (a.IsLocked)
+                            {
+                                <span class="status status-locked">Bị khóa</span>
+                            }
+                            else
+                            {
+                                <span class="status status-active">Hoạt động</span>
+                            }
+                        </td>
+                        <td class="actions">
+                            @if (isSelf)
+                            {
+                                <span class="cell-sub">Tài khoản của bạn</span>
+                            }
+                            else
+                            {
+                                <div class="dropdown d-inline-block">
+                                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">Thao tác</button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            @using (Html.BeginForm("ToggleLock", "Account", new { id = a.AccountId }, FormMethod.Post, new { data_confirm = (a.IsLocked ? "Mở khóa" : "Khóa") + " tài khoản \"" + a.Username + "\"?" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                                <button type="submit" class="dropdown-item">@(a.IsLocked ? "Mở khóa tài khoản" : "Khóa tài khoản")</button>
+                                            }
+                                        </li>
+                                        <li>
+                                            @using (Html.BeginForm("ToggleAdmin", "Account", new { id = a.AccountId }, FormMethod.Post, new { data_confirm = (a.IsAdmin ? "Bỏ quyền quản trị của " : "Cấp quyền quản trị cho ") + "\"" + a.Username + "\"?" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                                <button type="submit" class="dropdown-item">@(a.IsAdmin ? "Bỏ quyền quản trị" : "Cấp quyền quản trị")</button>
+                                            }
+                                        </li>
+                                        <li>
+                                            @using (Html.BeginForm("ResetPassword", "Account", new { id = a.AccountId }, FormMethod.Post, new { data_confirm = "Đặt lại mật khẩu của \"" + a.Username + "\"? Mật khẩu tạm sẽ hiện ở đầu trang." }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                                <button type="submit" class="dropdown-item">Đặt lại mật khẩu</button>
+                                            }
+                                        </li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><a class="dropdown-item text-danger" href="@Url.Action("Delete", new { id = a.AccountId })">Xóa tài khoản</a></li>
+                                    </ul>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Accounts.PageCount > 1)
+    {
+        <div class="card-footer pb-3">
+            @Html.Partial("_Pager", new PagerModel(Model.Accounts.PageNumber, Model.Accounts.PageCount,
+                p => Url.Action("Index", new { keyword = Model.Keyword, filter = Model.Filter, page = p })))
+        </div>
+    }
+    <div class="card-footer small text-muted">
+        Quản trị viên chỉ thấy số liệu, không xem được nội dung công việc của người dùng. Tài khoản bị khóa bị đăng xuất ngay ở lần thao tác tiếp theo.
+    </div>
+</div>

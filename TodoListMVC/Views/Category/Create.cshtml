@@ -1,0 +1,22 @@
+﻿@model TodoListMVC.Models.ViewModels.CategoryFormViewModel
+@{
+    ViewBag.Title = "Tạo danh sách";
+    ViewBag.ActiveNav = "categories";
+}
+
+<div class="app-head">
+    <h1>Tạo danh sách mới</h1>
+</div>
+
+<div class="box" style="max-width: 560px;">
+    <div class="box-body">
+        @using (Html.BeginForm("Create", "Category", FormMethod.Post, new { novalidate = "novalidate" }))
+        {
+            @Html.Partial("_CategoryForm", Model)
+        }
+    </div>
+</div>
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

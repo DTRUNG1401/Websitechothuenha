@@ -1,0 +1,57 @@
+﻿@{
+    ViewBag.Title = "Liên hệ";
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>Liên hệ</h1>
+        <p class="page-head-lead">Cần hỗ trợ về tài khoản (quên mật khẩu, tài khoản bị khóa) hoặc góp ý cho website, hãy liên hệ quản trị viên.</p>
+    </div>
+</div>
+
+<div class="container section">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="panel h-100">
+                <h2>Quản trị viên</h2>
+                <dl class="fact-list">
+                    <div><dt>Email</dt><dd>admin@@todolist.vn</dd></div>
+                    <div><dt>Điện thoại</dt><dd>0901 234 567</dd></div>
+                    <div><dt>Thời gian hỗ trợ</dt><dd>8:00 – 21:00, cả tuần</dd></div>
+                </dl>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="panel h-100">
+                <h2>Câu hỏi thường gặp</h2>
+                <div class="accordion" id="faq">
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="false" aria-controls="faq1">Quên mật khẩu thì làm sao?</button>
+                        </h3>
+                        <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faq">
+                            <div class="accordion-body">Liên hệ quản trị viên kèm tên đăng nhập và email đã đăng ký. Quản trị viên sẽ đặt lại mật khẩu tạm, bạn đăng nhập rồi đổi mật khẩu mới.</div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">Người khác có xem được công việc của tôi không?</button>
+                        </h3>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faq">
+                            <div class="accordion-body">Không. Mọi trang đều chỉ lấy dữ liệu của tài khoản đang đăng nhập, kể cả khi gõ mã công việc của người khác lên đường dẫn.</div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">Xóa danh sách thì công việc bên trong có mất không?</button>
+                        </h3>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faq">
+                            <div class="accordion-body">Khi xóa, bạn được chọn chuyển các công việc sang danh sách khác hoặc xóa luôn. Danh sách cuối cùng không xóa được.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

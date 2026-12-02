@@ -1,0 +1,77 @@
+﻿@model TodoListMVC.Models.ViewModels.CalendarViewModel
+@{
+    ViewBag.Title = "Lịch – " + Model.Title;
+    ViewBag.ActiveNav = "calendar";
+    string[] weekdays = { "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "CN" };
+    const int MaxChips = 3;
+    var today = DateTime.Today;
+}
+
+<div class="app-head">
+    <div>
+        <h1>Lịch công việc</h1>
+        <p class="app-head-sub">@Model.TotalInMonth công việc có hạn trong @Model.Title.ToLower()</p>
+    </div>
+    <div class="cal-nav">
+        <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Calendar", new { year = Model.PreviousMonth.Year, month = Model.PreviousMonth.Month })" aria-label="Tháng trước"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+        <h2>@Model.Title</h2>
+        <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Calendar", new { year = Model.NextMonth.Year, month = Model.NextMonth.Month })" aria-label="Tháng sau"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Calendar")">Tháng này</a>
+    </div>
+</div>
+
+<!-- Máy tính, máy tính bảng: lưới 7 cột -->
+<div class="cal-grid" aria-label="Lịch @Model.Title">
+    @foreach (var w in weekdays)
+    {
+        <div class="cal-weekday">@w</div>
+    }
+    @foreach (var day in Model.Days)
+    {
+        string dateValue = day.Date.ToString("yyyy-MM-dd");
+        <div class="cal-day @(day.InMonth ? "" : "is-other") @(day.IsToday ? "is-today" : "")">
+            @if (day.Todos.Count > 0)
+            {
+                <a class="cal-date" href="@Url.Action("Index", new { id = "", date = dateValue })" title="Xem công việc ngày @DisplayHelper.FormatDate(day.Date)">@day.Date.Day</a>
+            }
+            else
+            {
+                <span class="cal-date">@day.Date.Day</span>
+            }
+            @foreach (var t in day.Todos.Take(MaxChips))
+            {
+                <a class="cal-chip @(t.IsDone ? "is-done" : "") @(t.IsOverdue ? "is-late" : "")" style="--cat-color: @t.Category.Color"
+                   href="@Url.Action("Details", new { id = t.TodoId })" title="@t.Title">@t.Title</a>
+            }
+            @if (day.Todos.Count > MaxChips)
+            {
+                <a class="cal-more" href="@Url.Action("Index", new { id = "", date = dateValue })">+@(day.Todos.Count - MaxChips) việc khác</a>
+            }
+        </div>
+    }
+</div>
+
+<!-- Điện thoại: danh sách theo ngày -->
+<ul class="agenda" aria-label="Công việc trong @Model.Title.ToLower()">
+    @{ bool any = false; }
+    @foreach (var day in Model.Days.Where(d => d.InMonth && d.Todos.Count > 0))
+    {
+        any = true;
+        <li class="agenda-day">
+            <p class="agenda-date @(day.IsToday ? "is-today" : "")">@(day.IsToday ? "Hôm nay, " : "")@DisplayHelper.DayName(day.Date) @DisplayHelper.FormatDate(day.Date)</p>
+            <ul class="todo-list">
+                @foreach (var t in day.Todos)
+                {
+                    @Html.Partial("_TodoRow", t)
+                }
+            </ul>
+        </li>
+    }
+    @if (!any)
+    {
+        <li class="empty-state">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <h2>Không có công việc nào có hạn trong tháng này</h2>
+        </li>
+    }
+</ul>

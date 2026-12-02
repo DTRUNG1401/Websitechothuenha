@@ -1,0 +1,128 @@
+﻿@model TodoListMVC.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewBag.Title = "Tổng quan hệ thống";
+    int maxActivity = Math.Max(1, Model.Activity.Max(a => Math.Max(a.Created, a.Completed)));
+}
+
+<div class="toolbar">
+    <h2>Số liệu ngày @DateTime.Now.ToString("dd/MM/yyyy")</h2>
+    <a href="@Url.Action("Index", "Account")" class="btn btn-primary btn-sm">Quản lý tài khoản</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-box">
+            <div class="stat-label">Tài khoản</div>
+            <div class="stat-value">@Model.TotalAccounts</div>
+            <div class="stat-note">@Model.NewAccounts7Days tài khoản mới trong 7 ngày</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-box">
+            <div class="stat-label">Đang bị khóa</div>
+            <div class="stat-value">@Model.LockedAccounts</div>
+            <div class="stat-note"><a href="@Url.Action("Index", "Account", new { filter = "khoa" })">Xem danh sách</a></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-box">
+            <div class="stat-label">Công việc trong hệ thống</div>
+            <div class="stat-value">@Model.TotalTodos</div>
+            <div class="stat-note">@Model.OverdueTodos việc đang quá hạn</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-box">
+            <div class="stat-label">Tỉ lệ hoàn thành</div>
+            <div class="stat-value">@Model.DonePercent%</div>
+            <div class="stat-note">@Model.DoneTodos / @Model.TotalTodos việc đã xong</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xxl-7">
+        <div class="card admin-card">
+            <div class="card-header">
+                <span>Hoạt động 7 ngày gần nhất</span>
+                <span class="legend"><span>Việc được tạo</span><span class="is-done">Việc hoàn thành</span></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-admin">
+                    <thead>
+                        <tr>
+                            <th scope="col">Ngày</th>
+                            <th scope="col">Tạo mới</th>
+                            <th scope="col">Hoàn thành</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.Activity)
+                        {
+                            <tr>
+                                <td class="text-nowrap">@DisplayHelper.DayName(a.Date) @a.Date.ToString("dd/MM")</td>
+                                <td class="bar-cell">
+                                    <div class="bar">
+                                        <div class="bar-track"><span style="width: @(a.Created * 100 / maxActivity)%"></span></div>
+                                        <span class="bar-value">@a.Created</span>
+                                    </div>
+                                </td>
+                                <td class="bar-cell">
+                                    <div class="bar">
+                                        <div class="bar-track is-done"><span style="width: @(a.Completed * 100 / maxActivity)%"></span></div>
+                                        <span class="bar-value">@a.Completed</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xxl-5">
+        <div class="card admin-card">
+            <div class="card-header">
+                <span>Tài khoản mới nhất</span>
+                <a href="@Url.Action("Index", "Account")" class="btn btn-outline-secondary btn-sm">Xem tất cả</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-admin">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tài khoản</th>
+                            <th scope="col">Ngày tạo</th>
+                            <th scope="col">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.NewestAccounts)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="cell-title">@a.Username</div>
+                                    <div class="cell-sub">@a.FullName</div>
+                                </td>
+                                <td class="text-nowrap cell-sub">@DisplayHelper.FormatDate(a.CreatedDate)</td>
+                                <td>
+                                    @if (a.IsLocked)
+                                    {
+                                        <span class="status status-locked">Bị khóa</span>
+                                    }
+                                    else if (a.IsAdmin)
+                                    {
+                                        <span class="status status-admin">Quản trị</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status status-active">Hoạt động</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,89 @@
+﻿@{
+    // Layout cho các trang công khai: giới thiệu, đăng nhập, đăng ký, trang lỗi
+    string controllerName = (ViewContext.RouteData.Values["controller"] as string) ?? string.Empty;
+    string actionName = (ViewContext.RouteData.Values["action"] as string) ?? string.Empty;
+    bool isAbout = controllerName == "Home" && actionName == "About";
+    bool isContact = controllerName == "Home" && actionName == "Contact";
+    bool loggedIn = Session[SessionKeys.AccountId] != null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="TodoList – quản lý danh sách công việc cá nhân: hạn hoàn thành, mức ưu tiên, việc con, lịch." />
+    <meta name="theme-color" content="#1F3B66" />
+    <title>@ViewBag.Title | TodoList</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="icon" href="~/Content/images/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="~/Content/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/Content/theme.css" rel="stylesheet" />
+    <link href="~/Content/app.css" rel="stylesheet" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Bỏ qua đến nội dung chính</a>
+
+    <header class="public-header">
+        <nav class="navbar navbar-expand-lg" aria-label="Menu chính">
+            <div class="container">
+                <a class="navbar-brand brand" href="@Url.Action("Index", "Home", new { area = "" })">
+                    <span class="brand-mark" aria-hidden="true"><i class="bi bi-check2"></i></span>TodoList
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav"
+                        aria-controls="publicNav" aria-expanded="false" aria-label="Mở menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="publicNav">
+                    <ul class="navbar-nav public-nav me-auto ms-lg-4">
+                        <li class="nav-item">
+                            <a class="nav-link @(isAbout ? "active" : "")" href="@Url.Action("About", "Home", new { area = "" })" aria-current="@(isAbout ? "page" : null)">Giới thiệu</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(isContact ? "active" : "")" href="@Url.Action("Contact", "Home", new { area = "" })" aria-current="@(isContact ? "page" : null)">Liên hệ</a>
+                        </li>
+                    </ul>
+                    <div class="public-actions">
+                        @if (loggedIn)
+                        {
+                            <a class="btn btn-primary" href="@Url.Action("Index", "Dashboard", new { area = "" })">Vào trang công việc</a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-secondary" href="@Url.Action("Login", "Account", new { area = "" })">Đăng nhập</a>
+                            <a class="btn btn-accent" href="@Url.Action("Register", "Account", new { area = "" })">Đăng ký miễn phí</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" class="site-main" tabindex="-1">
+        @if (TempData["Success"] != null || TempData["Error"] != null)
+        {
+            <div class="container pt-3">
+                @Html.Partial("_Alerts")
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="public-footer">
+        <div class="container d-flex flex-wrap justify-content-between gap-3">
+            <span>&copy; @DateTime.Now.Year TodoList · Đồ án môn Lập trình web (ASP.NET MVC 5)</span>
+            <ul class="footer-links">
+                <li><a href="@Url.Action("About", "Home", new { area = "" })">Giới thiệu</a></li>
+                <li><a href="@Url.Action("Contact", "Home", new { area = "" })">Liên hệ</a></li>
+                <li><a href="@Url.Action("Login", "Account", new { area = "" })">Đăng nhập</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="~/Scripts/jquery-3.7.1.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    @RenderSection("scripts", required: false)
+    <script src="~/Scripts/app.js"></script>
+</body>
+</html>

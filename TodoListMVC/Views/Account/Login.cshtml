@@ -1,0 +1,42 @@
+﻿@model TodoListMVC.Models.ViewModels.LoginViewModel
+@{
+    ViewBag.Title = "Đăng nhập";
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+}
+
+<div class="container auth-wrap">
+    <main class="auth-card" aria-labelledby="login-title">
+        <h1 id="login-title">Đăng nhập</h1>
+        <p class="text-muted small mb-4">Vào danh sách công việc của bạn.</p>
+
+        @using (Html.BeginForm("Login", "Account", FormMethod.Post, new { novalidate = "novalidate" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.ReturnUrl)
+            @Html.ValidationSummary(true, "")
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Username, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Username, new { @class = "form-control", maxlength = "50", autocomplete = "username", autofocus = "autofocus" })
+                @Html.ValidationMessageFor(m => m.Username)
+            </div>
+            <div class="mb-4">
+                @Html.LabelFor(m => m.Password, new { @class = "form-label" })
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", autocomplete = "current-password" })
+                @Html.ValidationMessageFor(m => m.Password)
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+        }
+
+        <div class="demo-accounts">
+            Tài khoản dùng thử: <code>demo</code> / <code>123456</code> (người dùng),
+            <code>admin</code> / <code>123456</code> (quản trị viên).
+        </div>
+
+        <p class="auth-switch mb-0">Chưa có tài khoản? <a href="@Url.Action("Register")">Đăng ký miễn phí</a></p>
+    </main>
+</div>
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}
