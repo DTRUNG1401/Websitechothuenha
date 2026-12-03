@@ -10,7 +10,7 @@
   đặt lại mật khẩu, xóa). Quản trị viên **không xem được nội dung công việc** của người dùng.
 
 > Phiên bản trước của repo là đề tài "Website cho thuê nhà" (RentHouseMVC) – đã được thay bằng đề tài đúng này.
-> Mã nguồn cũ vẫn nằm trong lịch sử Git (commit `f08a813`) nếu cần xem lại.
+> Mã nguồn cũ vẫn nằm trong lịch sử Git (commit `3784965`) nếu cần xem lại.
 
 ---
 
