@@ -39,9 +39,6 @@ Gói NuGet (khai báo trong `TodoListMVC/packages.config`, Visual Studio tự t�
 TodoListMVC.sln                   <- mở file này bằng Visual Studio 2022
 Database/
   TodoListDB.sql                  <- script tạo database + dữ liệu mẫu
-BaoCao/
-  NOI_DUNG_BAO_CAO.md             <- nội dung viết sẵn cho báo cáo
-  GHI_CHU_CHUP_HINH.md            <- hướng dẫn chụp hình cho Chương 3
 TodoListMVC/
   App_Start/                      <- RouteConfig, FilterConfig (đăng ký 2 filter toàn cục)
   App_GlobalResources/            <- thông báo lỗi kiểu dữ liệu bằng tiếng Việt
