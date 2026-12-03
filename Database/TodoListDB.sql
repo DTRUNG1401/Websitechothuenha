@@ -1,19 +1,4 @@
-﻿/* =====================================================================
-   ĐỒ ÁN LẬP TRÌNH WEB - WEBSITE QUẢN LÝ DANH SÁCH CÔNG VIỆC CÁ NHÂN (TodoListMVC)
-   Script tạo cơ sở dữ liệu TodoListDB + dữ liệu mẫu
-   ---------------------------------------------------------------------
-   Cách chạy: mở file này bằng SQL Server Management Studio (SSMS),
-   kết nối tới .\SQLEXPRESS rồi bấm Execute (F5).
-   Script sẽ XÓA database TodoListDB cũ (nếu có) và tạo lại từ đầu.
-   ---------------------------------------------------------------------
-   Collation Vietnamese_CI_AI: so sánh chuỗi không phân biệt hoa/thường
-   và không phân biệt dấu thanh => tìm "bao cao" vẫn ra "Báo cáo".
-   ---------------------------------------------------------------------
-   Quan hệ: Account (1) - (n) Category (1) - (n) TodoItem (1) - (n) SubTask
-   Xóa tài khoản => xóa luôn danh sách, công việc, việc con của tài khoản đó.
-   ===================================================================== */
-
-USE master;
+﻿USE master;
 GO
 
 IF DB_ID(N'TodoListDB') IS NOT NULL
@@ -29,11 +14,6 @@ GO
 USE TodoListDB;
 GO
 
-/* ---------------------------------------------------------------------
-   1. Bảng Account - Tài khoản người dùng
-      Password = SHA256(Salt + mật khẩu), lưu dạng hex 64 ký tự.
-      Salt: chuỗi ngẫu nhiên 32 ký tự hex, mỗi tài khoản một chuỗi khác nhau.
-   --------------------------------------------------------------------- */
 CREATE TABLE dbo.Account
 (
     AccountId   INT            IDENTITY(1,1) NOT NULL,
@@ -52,10 +32,6 @@ CREATE TABLE dbo.Account
 );
 GO
 
-/* ---------------------------------------------------------------------
-   2. Bảng Category - Danh sách công việc (Học tập, Công việc, Cá nhân...)
-      Mỗi tài khoản có các danh sách riêng; tên danh sách không trùng trong cùng tài khoản.
-   --------------------------------------------------------------------- */
 CREATE TABLE dbo.Category
 (
     CategoryId   INT            IDENTITY(1,1) NOT NULL,
@@ -72,11 +48,6 @@ CREATE TABLE dbo.Category
 );
 GO
 
-/* ---------------------------------------------------------------------
-   3. Bảng TodoItem - Công việc
-      Status: Chưa làm / Đang làm / Hoàn thành; Priority: Thấp / Trung bình / Cao.
-      CompletedDate chỉ có giá trị khi công việc đã hoàn thành.
-   --------------------------------------------------------------------- */
 CREATE TABLE dbo.TodoItem
 (
     TodoId        INT            IDENTITY(1,1) NOT NULL,
@@ -104,10 +75,6 @@ CREATE NONCLUSTERED INDEX IX_TodoItem_CategoryId ON dbo.TodoItem (CategoryId);
 CREATE NONCLUSTERED INDEX IX_TodoItem_DueDate ON dbo.TodoItem (DueDate);
 GO
 
-/* ---------------------------------------------------------------------
-   4. Bảng SubTask - Việc con (danh sách kiểm tra trong một công việc)
-      Xóa công việc => xóa luôn các việc con (ON DELETE CASCADE)
-   --------------------------------------------------------------------- */
 CREATE TABLE dbo.SubTask
 (
     SubTaskId   INT            IDENTITY(1,1) NOT NULL,
@@ -124,15 +91,7 @@ GO
 CREATE NONCLUSTERED INDEX IX_SubTask_TodoId ON dbo.SubTask (TodoId);
 GO
 
-/* =====================================================================
-   DỮ LIỆU MẪU (ngày hạn tính theo ngày chạy script để luôn có việc
-   quá hạn, việc hôm nay và việc sắp tới)
-   ===================================================================== */
-
-/* ---- Tài khoản: tất cả mật khẩu là 123456 (lưu dạng SHA256 + salt) ----
-   admin : quản trị viên
-   demo  : người dùng có nhiều dữ liệu mẫu
-   lan   : người dùng đang bị khóa (để thử chức năng khóa / mở khóa) */
+/* ---- Tài khoản (mật khẩu mẫu: 123456) ---- */
 SET IDENTITY_INSERT dbo.Account ON;
 INSERT INTO dbo.Account (AccountId, Username, Password, Salt, FullName, Email, IsAdmin, IsLocked, CreatedDate) VALUES
 (1, N'admin', '121b0b3499bec1b1dfc7f0a727b7209dcf36e6d496cec0f19c54c8a32d781b6e', '581A8160C6ABA09CA866148958D1FFB1',
@@ -157,8 +116,7 @@ INSERT INTO dbo.Category (CategoryId, AccountId, CategoryName, Color, CreatedDat
 SET IDENTITY_INSERT dbo.Category OFF;
 GO
 
-/* ---- Công việc ----
-   Ngày hạn dạng: DATEADD(HOUR, giờ, <đầu ngày cách hôm nay n ngày>) */
+/* ---- Công việc ---- */
 SET IDENTITY_INSERT dbo.TodoItem ON;
 INSERT INTO dbo.TodoItem (TodoId, CategoryId, Title, Description, DueDate, Priority, Status, CreatedDate, CompletedDate) VALUES
 -- Học tập

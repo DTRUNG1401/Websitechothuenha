@@ -5,10 +5,6 @@ using TodoListMVC.Helpers;
 
 namespace TodoListMVC.Filters
 {
-    /// <summary>
-    /// Filter phân quyền cho toàn bộ Area Admin (đăng ký toàn cục, chạy sau LoginRequiredAttribute).
-    /// Chỉ tài khoản có IsAdmin = 1 mới vào được; người dùng thường bị chuyển về trang Tổng quan kèm thông báo.
-    /// </summary>
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = false)]
     public class AdminOnlyAttribute : FilterAttribute, IAuthorizationFilter
     {
@@ -24,7 +20,7 @@ namespace TodoListMVC.Filters
 
             if (!IsAdminArea(filterContext) || filterContext.Result != null)
             {
-                return; // Không thuộc Area Admin, hoặc filter đăng nhập đã chuyển hướng
+                return;
             }
 
             var session = filterContext.HttpContext.Session;
@@ -50,7 +46,6 @@ namespace TodoListMVC.Filters
                 return true;
             }
 
-            // Kiểm tra thêm theo namespace để chắc chắn không controller Admin nào bị bỏ sót
             string controllerNamespace = filterContext.Controller.GetType().Namespace ?? string.Empty;
             return controllerNamespace.StartsWith(AdminNamespace, StringComparison.Ordinal);
         }

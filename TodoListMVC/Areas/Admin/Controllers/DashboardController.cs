@@ -16,7 +16,6 @@ namespace TodoListMVC.Areas.Admin.Controllers
             DateTime now = DateTime.Now;
             DateTime from = now.Date.AddDays(-6);
 
-            // Số việc tạo / hoàn thành theo ngày (GROUP BY ngày, DbFunctions.TruncateTime bỏ phần giờ)
             var created = db.TodoItems
                 .Where(t => t.CreatedDate >= from)
                 .GroupBy(t => DbFunctions.TruncateTime(t.CreatedDate))

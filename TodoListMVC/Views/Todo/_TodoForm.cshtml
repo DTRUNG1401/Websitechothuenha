@@ -1,8 +1,4 @@
 ﻿@model TodoListMVC.Models.ViewModels.TodoFormViewModel
-@*
-    Form dùng chung cho Thêm / Sửa công việc (gọi từ Create.cshtml và Edit.cshtml).
-    Máy tính: 2 cột – thông tin chính bên trái, hạn và mức ưu tiên bên phải.
-*@
 @Html.AntiForgeryToken()
 @Html.HiddenFor(m => m.TodoId)
 @Html.ValidationSummary(true, "")

@@ -1,8 +1,4 @@
-﻿/* =====================================================================
-   TodoList – admin.css (trang quản trị)
-   Dùng sau bootstrap.min.css và theme.css.
-   ===================================================================== */
-
+﻿
 .admin-body {
     background: var(--tl-gray-50);
 }
@@ -442,7 +438,6 @@
 
 }
 
-/* ---------- Biểu đồ cột ngang đơn giản (hoạt động 7 ngày) ---------- */
 .bar-cell {
     min-width: 140px;
 }

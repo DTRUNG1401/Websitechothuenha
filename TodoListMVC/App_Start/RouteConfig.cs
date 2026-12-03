@@ -16,8 +16,6 @@ namespace TodoListMVC
                 namespaces: new[] { "TodoListMVC.Controllers" }
             );
 
-            // Chỉ tìm controller trong TodoListMVC.Controllers.
-            // Không cho route mặc định "lọt" vào controller của Area Admin (VD: /Accounts)
             route.DataTokens["UseNamespaceFallback"] = false;
         }
     }

@@ -1,6 +1,4 @@
 ﻿@{
-    // Layout cho trang của người dùng đã đăng nhập: thanh trên + menu trái (danh sách công việc) + nội dung.
-    // Mỗi view đặt ViewBag.ActiveNav để tô sáng mục menu đang xem.
     string fullName = (Session[SessionKeys.FullName] as string) ?? "Người dùng";
     string username = (Session[SessionKeys.Username] as string) ?? string.Empty;
     bool isAdmin = Session[SessionKeys.IsAdmin] is bool && (bool)Session[SessionKeys.IsAdmin];
@@ -76,7 +74,6 @@
     </header>
 
     <div class="app-shell">
-        <!-- ===== MENU BÊN TRÁI (máy tính: cố định; điện thoại: khung trượt) ===== -->
         <aside class="app-sidebar">
             @Html.Action("Sidebar", "Category", new { area = "", active = activeNav })
         </aside>

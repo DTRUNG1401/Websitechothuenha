@@ -88,7 +88,6 @@ namespace TodoListMVC.Controllers
             return RedirectToAction("Index");
         }
 
-        // GET: /Category/Delete/5 - Trang xác nhận xóa: chuyển công việc sang danh sách khác hoặc xóa luôn
         public ActionResult Delete(int id)
         {
             Category category = MyCategories.FirstOrDefault(c => c.CategoryId == id);
@@ -130,8 +129,6 @@ namespace TodoListMVC.Controllers
                     return View(model);
                 }
 
-                // Chuyển công việc sang danh sách khác rồi mới xóa, gói trong một giao tác:
-                // lỗi ở bước nào thì không bước nào được lưu
                 using (var transaction = db.Database.BeginTransaction())
                 {
                     foreach (var todo in db.TodoItems.Where(t => t.CategoryId == id).ToList())
@@ -153,7 +150,6 @@ namespace TodoListMVC.Controllers
             }
             else
             {
-                // FK_TodoItem_Category, FK_SubTask_TodoItem có ON DELETE CASCADE: công việc và việc con bị xóa theo
                 db.Categories.Remove(category);
                 db.SaveChanges();
                 SetSuccess(model.TodoCount > 0
@@ -163,8 +159,6 @@ namespace TodoListMVC.Controllers
             return RedirectToAction("Index");
         }
 
-        // Child action: menu bên trái (_Layout) – các danh sách kèm số việc chưa xong, số việc hôm nay / quá hạn
-        // active: mục đang xem, VD "dashboard", "hom-nay", "cat-3"
         [ChildActionOnly]
         public ActionResult Sidebar(string active)
         {
@@ -202,7 +196,6 @@ namespace TodoListMVC.Controllers
             };
         }
 
-        // Kiểm tra thêm ở server: màu thuộc bảng màu, tên không trùng trong các danh sách của mình
         private void ValidateForm(CategoryFormViewModel model)
         {
             if (!string.IsNullOrEmpty(model.Color) && !CategoryColors.IsValid(model.Color))

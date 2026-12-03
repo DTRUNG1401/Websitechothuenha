@@ -4,10 +4,6 @@ using TodoListMVC.Models;
 
 namespace TodoListMVC.Helpers
 {
-    /// <summary>
-    /// Các hàm định dạng hiển thị dùng chung trong View.
-    /// Quy ước: hạn lúc 23:59 được hiểu là "cả ngày" nên chỉ hiện ngày, không hiện giờ.
-    /// </summary>
     public static class DisplayHelper
     {
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -33,7 +29,6 @@ namespace TodoListMVC.Helpers
             return date.ToString("HH:mm - dd/MM/yyyy", Inv);
         }
 
-        /// <summary>Hạn ngắn gọn: "Hôm nay 17:00", "Ngày mai", "Thứ 6", "05/12"</summary>
         public static string FormatDue(DateTime? due)
         {
             if (!due.HasValue)
@@ -67,7 +62,6 @@ namespace TodoListMVC.Helpers
             return IsAllDay(d) ? day : day + " " + d.ToString("HH:mm", Inv);
         }
 
-        /// <summary>Hạn đầy đủ: "17:00, Thứ 6 05/12/2026" hoặc "Cả ngày, Thứ 6 05/12/2026"</summary>
         public static string FormatDueLong(DateTime? due)
         {
             if (!due.HasValue)
@@ -78,7 +72,6 @@ namespace TodoListMVC.Helpers
             return (IsAllDay(d) ? "Cả ngày" : d.ToString("HH:mm", Inv)) + ", " + DayName(d) + " " + FormatDate(d);
         }
 
-        /// <summary>Thời gian tương đối: "5 phút trước", "2 ngày trước"...</summary>
         public static string TimeAgo(DateTime date)
         {
             TimeSpan span = DateTime.Now - date;
@@ -101,7 +94,6 @@ namespace TodoListMVC.Helpers
             return FormatDate(date);
         }
 
-        /// <summary>Lời chào theo giờ trong ngày</summary>
         public static string Greeting()
         {
             int hour = DateTime.Now.Hour;
@@ -125,7 +117,6 @@ namespace TodoListMVC.Helpers
             return total <= 0 ? 0 : (int)Math.Round(part * 100.0 / total);
         }
 
-        /// <summary>Class CSS của nhãn mức ưu tiên</summary>
         public static string PriorityCss(string priority)
         {
             switch (priority)
@@ -139,7 +130,6 @@ namespace TodoListMVC.Helpers
             }
         }
 
-        /// <summary>Class CSS của nhãn trạng thái</summary>
         public static string StatusCss(string status)
         {
             switch (status)

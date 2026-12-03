@@ -1,8 +1,5 @@
 ﻿namespace TodoListMVC.Models
 {
-    /// <summary>
-    /// Giá trị hợp lệ của cột TodoItem.Status (khớp CHECK constraint CK_TodoItem_Status)
-    /// </summary>
     public static class TodoStatus
     {
         public const string NotStarted = "Chưa làm";
@@ -12,9 +9,6 @@
         public static readonly string[] All = { NotStarted, InProgress, Done };
     }
 
-    /// <summary>
-    /// Giá trị hợp lệ của cột TodoItem.Priority (khớp CHECK constraint CK_TodoItem_Priority)
-    /// </summary>
     public static class TodoPriority
     {
         public const string Low = "Thấp";
@@ -25,9 +19,6 @@
         public static readonly string[] All = { High, Medium, Low };
     }
 
-    /// <summary>
-    /// Bảng màu cho danh sách công việc (đủ tương phản với chữ trắng và nền trắng)
-    /// </summary>
     public static class CategoryColors
     {
         public static readonly string[][] All =

@@ -4,10 +4,6 @@ using System.Linq;
 
 namespace TodoListMVC.Helpers
 {
-    /// <summary>
-    /// Danh sách đã phân trang (tự viết, không dùng thư viện ngoài).
-    /// Chỉ lấy từ database đúng số dòng của trang hiện tại bằng Skip/Take.
-    /// </summary>
     public class PagedList<T> : List<T>
     {
         public int PageNumber { get; private set; }
@@ -35,9 +31,6 @@ namespace TodoListMVC.Helpers
             get { return Math.Min(PageNumber * PageSize, TotalItemCount); }
         }
 
-        /// <param name="source">Truy vấn ĐÃ sắp xếp (OrderBy) - bắt buộc với Skip trong EF</param>
-        /// <param name="pageNumber">Trang hiện tại, bắt đầu từ 1</param>
-        /// <param name="pageSize">Số phần tử mỗi trang</param>
         public PagedList(IQueryable<T> source, int pageNumber, int pageSize)
         {
             if (source == null)

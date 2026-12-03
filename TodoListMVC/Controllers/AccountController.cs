@@ -9,7 +9,6 @@ namespace TodoListMVC.Controllers
 {
     public class AccountController : AppController
     {
-        // Khóa đăng nhập tạm thời: sai 5 lần trong 15 phút thì khóa 5 phút (theo tên đăng nhập + IP)
         private const int MaxFailedLogins = 5;
         private static readonly TimeSpan LoginWindow = TimeSpan.FromMinutes(15);
         private static readonly TimeSpan LoginLockDuration = TimeSpan.FromMinutes(5);
@@ -46,7 +45,6 @@ namespace TodoListMVC.Controllers
                 return View(model);
             }
 
-            // Truy vấn qua EF (tham số hóa), so sánh SHA256(Salt + mật khẩu)
             Account account = db.Accounts.FirstOrDefault(a => a.Username == username);
             if (account == null || !PasswordHelper.Verify(model.Password, account.Salt, account.Password))
             {
@@ -84,7 +82,6 @@ namespace TodoListMVC.Controllers
             return View(new RegisterViewModel());
         }
 
-        // POST: /Account/Register - Tạo tài khoản mới kèm một danh sách mặc định
         [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -139,8 +136,6 @@ namespace TodoListMVC.Controllers
             return RedirectToAction("Login");
         }
 
-        // GET: /Account/Profile - Thông tin cá nhân
-        // (Controller đã có thuộc tính tên Profile nên đặt tên hàm khác và dùng [ActionName])
         [ActionName("Profile")]
         public ActionResult ShowProfile()
         {

@@ -5,9 +5,6 @@ using TodoListMVC.Helpers;
 
 namespace TodoListMVC.Models.ViewModels
 {
-    /// <summary>
-    /// Dữ liệu cho trang danh sách công việc (Todo/Index): lọc theo danh sách, tab, từ khóa, mức ưu tiên, ngày.
-    /// </summary>
     public class TodoListViewModel
     {
         // Danh sách đang xem; null = tất cả danh sách
@@ -23,7 +20,6 @@ namespace TodoListMVC.Models.ViewModels
 
         public PagedList<TodoItem> Todos { get; set; }
 
-        // Số công việc của từng tab (theo danh sách và bộ lọc đang chọn)
         public Dictionary<string, int> ViewCounts { get; set; }
 
         // Các danh sách của người dùng (ô chọn khi thêm nhanh)
@@ -60,9 +56,6 @@ namespace TodoListMVC.Models.ViewModels
         }
     }
 
-    /// <summary>
-    /// Ô "Thêm nhanh công việc" ở đầu trang danh sách: chỉ cần tên, chọn thêm danh sách và ngày hạn.
-    /// </summary>
     public class QuickAddModel
     {
         [Required(ErrorMessage = "Nhập tên công việc")]
@@ -80,10 +73,6 @@ namespace TodoListMVC.Models.ViewModels
         public string ReturnUrl { get; set; }
     }
 
-    /// <summary>
-    /// Form thêm / sửa công việc. Hạn gồm ngày + giờ (không chọn giờ = cả ngày, lưu 23:59).
-    /// Dùng ViewModel riêng để kiểm tra dữ liệu và tránh overposting (CreatedDate, CompletedDate do server gán).
-    /// </summary>
     public class TodoFormViewModel
     {
         public int TodoId { get; set; }
@@ -121,7 +110,6 @@ namespace TodoListMVC.Models.ViewModels
             get { return TodoId > 0; }
         }
 
-        /// <summary>Ghép ngày + giờ thành hạn hoàn thành; không chọn giờ thì là cả ngày (23:59)</summary>
         public DateTime? CombinedDueDate
         {
             get
@@ -135,7 +123,6 @@ namespace TodoListMVC.Models.ViewModels
             }
         }
 
-        /// <summary>Tạo form từ entity (khi mở trang sửa)</summary>
         public static TodoFormViewModel FromEntity(TodoItem todo)
         {
             var model = new TodoFormViewModel
@@ -158,7 +145,6 @@ namespace TodoListMVC.Models.ViewModels
             return model;
         }
 
-        /// <summary>Chép dữ liệu đã kiểm tra từ form vào entity; tự cập nhật ngày hoàn thành</summary>
         public void ApplyTo(TodoItem todo)
         {
             todo.Title = Title.Trim();
@@ -170,9 +156,6 @@ namespace TodoListMVC.Models.ViewModels
         }
     }
 
-    /// <summary>
-    /// Trang chi tiết công việc: thông tin công việc + danh sách việc con + form thêm việc con.
-    /// </summary>
     public class TodoDetailsViewModel
     {
         public TodoItem Todo { get; set; }
@@ -187,9 +170,6 @@ namespace TodoListMVC.Models.ViewModels
         }
     }
 
-    /// <summary>
-    /// Form thêm việc con ngay trong trang chi tiết công việc.
-    /// </summary>
     public class SubTaskFormModel
     {
         public int TodoId { get; set; }
@@ -200,9 +180,6 @@ namespace TodoListMVC.Models.ViewModels
         public string Title { get; set; }
     }
 
-    /// <summary>
-    /// Đổi trạng thái công việc và cập nhật ngày hoàn thành cho khớp ràng buộc CK_TodoItem_CompletedDate.
-    /// </summary>
     public static class TodoStatusChanger
     {
         public static void SetStatus(TodoItem todo, string status)
@@ -222,9 +199,6 @@ namespace TodoListMVC.Models.ViewModels
         }
     }
 
-    /// <summary>
-    /// Trang Lịch: các ô ngày của một tháng (bắt đầu từ thứ 2), mỗi ô kèm công việc có hạn vào ngày đó.
-    /// </summary>
     public class CalendarViewModel
     {
         public int Year { get; set; }

@@ -8,11 +8,6 @@ using System.Xml;
 
 namespace TodoListMVC.Helpers
 {
-    /// <summary>
-    /// Tạo file Excel (.xlsx) đơn giản gồm 1 trang tính, dòng đầu là tiêu đề (in đậm, cố định khi cuộn).
-    /// Tự viết bằng ZipArchive + XmlWriter có sẵn trong .NET Framework, không cần cài thêm thư viện.
-    /// Dùng .xlsx thay cho .csv để Excel mở đúng tiếng Việt và đúng cột trên mọi cài đặt vùng (dấu phẩy / chấm phẩy).
-    /// </summary>
     public static class ExcelExporter
     {
         public const string ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -21,10 +16,6 @@ namespace TodoListMVC.Helpers
         private const string RelNs = "http://schemas.openxmlformats.org/package/2006/relationships";
         private const string DocRelNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
-        /// <param name="sheetName">Tên trang tính (tối đa 31 ký tự)</param>
-        /// <param name="headers">Tiêu đề các cột</param>
-        /// <param name="widths">Độ rộng từng cột (đơn vị ký tự)</param>
-        /// <param name="rows">Dữ liệu: string, số (int, decimal, double) hoặc null</param>
         public static byte[] Build(string sheetName, IList<string> headers, IList<double> widths, IEnumerable<object[]> rows)
         {
             using (var stream = new MemoryStream())
@@ -158,7 +149,6 @@ namespace TodoListMVC.Helpers
                 }
                 else
                 {
-                    // Chuỗi ghi trực tiếp (inlineStr): Excel không coi là công thức nên an toàn với dữ liệu khách nhập
                     w.WriteAttributeString("t", "inlineStr");
                     w.WriteStartElement("is", MainNs);
                     w.WriteStartElement("t", MainNs);
@@ -186,7 +176,6 @@ namespace TodoListMVC.Helpers
             return name;
         }
 
-        // Bỏ ký tự điều khiển không hợp lệ trong XML (giữ lại tab và xuống dòng)
         private static string CleanText(string text)
         {
             if (string.IsNullOrEmpty(text))

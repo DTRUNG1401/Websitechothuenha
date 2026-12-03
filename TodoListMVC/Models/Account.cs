@@ -5,9 +5,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TodoListMVC.Models
 {
-    /// <summary>
-    /// Tài khoản người dùng - ánh xạ tới bảng dbo.Account
-    /// </summary>
     [Table("Account")]
     public partial class Account
     {
@@ -25,13 +22,11 @@ namespace TodoListMVC.Models
         [Display(Name = "Tên đăng nhập")]
         public string Username { get; set; }
 
-        // SHA256(Salt + mật khẩu) dạng hex 64 ký tự, không lưu mật khẩu gốc
         [Required]
         [StringLength(64)]
         [Display(Name = "Mật khẩu")]
         public string Password { get; set; }
 
-        // Chuỗi ngẫu nhiên riêng của từng tài khoản, ghép vào mật khẩu trước khi băm
         [Required]
         [StringLength(32)]
         public string Salt { get; set; }

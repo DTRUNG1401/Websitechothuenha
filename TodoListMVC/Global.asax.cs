@@ -11,13 +11,10 @@ namespace TodoListMVC
     {
         protected void Application_Start()
         {
-            // Ẩn header "X-AspNetMvc-Version" (không lộ phiên bản framework)
             MvcHandler.DisableMvcResponseHeader = true;
 
-            // Header X-Frame-Options đã khai báo trong Web.config, tránh bị gửi 2 lần
             AntiForgeryConfig.SuppressXFrameOptionsHeader = true;
 
-            // Thông báo lỗi kiểu dữ liệu (số, ngày) bằng tiếng Việt - xem App_GlobalResources/ValidationMessages.resx
             ClientDataTypeModelValidatorProvider.ResourceClassKey = "ValidationMessages";
             DefaultModelBinder.ResourceClassKey = "ValidationMessages";
 
@@ -26,9 +23,6 @@ namespace TodoListMVC
             RouteConfig.RegisterRoutes(RouteTable.Routes);
         }
 
-        /// <summary>
-        /// Bắt mọi lỗi chưa được xử lý và hiển thị trang lỗi thân thiện (404 / 500).
-        /// </summary>
         protected void Application_Error(object sender, EventArgs e)
         {
             Exception exception = Server.GetLastError();
@@ -50,7 +44,6 @@ namespace TodoListMVC
             }
             else if (exception is ArgumentException && exception.Source == "System.Web.Mvc")
             {
-                // Thiếu hoặc sai tham số trên URL (VD: /Todo/Details/abc) => coi như không tìm thấy trang
                 statusCode = 404;
             }
 
@@ -76,7 +69,6 @@ namespace TodoListMVC
             }
             catch (Exception ex)
             {
-                // Trường hợp chính trang lỗi cũng gặp lỗi: trả về thông báo dạng text đơn giản
                 System.Diagnostics.Trace.TraceError("[TodoListMVC] Lỗi khi hiển thị trang lỗi: " + ex);
                 Response.Clear();
                 Response.StatusCode = 500;

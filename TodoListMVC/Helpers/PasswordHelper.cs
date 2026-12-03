@@ -3,14 +3,8 @@ using System.Text;
 
 namespace TodoListMVC.Helpers
 {
-    /// <summary>
-    /// Băm mật khẩu bằng SHA256 có "salt" (chuỗi ngẫu nhiên riêng cho từng tài khoản):
-    /// Password = SHA256(Salt + mật khẩu), lưu dạng hex 64 ký tự chữ thường.
-    /// Nhờ salt, hai người cùng đặt mật khẩu "123456" vẫn có chuỗi băm khác nhau.
-    /// </summary>
     public static class PasswordHelper
     {
-        /// <summary>Tạo salt ngẫu nhiên 16 byte (32 ký tự hex)</summary>
         public static string CreateSalt()
         {
             var bytes = new byte[16];
@@ -30,9 +24,6 @@ namespace TodoListMVC.Helpers
             }
         }
 
-        /// <summary>
-        /// So sánh mật khẩu người dùng nhập với chuỗi băm lưu trong database.
-        /// </summary>
         public static bool Verify(string password, string salt, string storedHash)
         {
             if (string.IsNullOrEmpty(password) || string.IsNullOrEmpty(storedHash))
@@ -47,7 +38,6 @@ namespace TodoListMVC.Helpers
                 return false;
             }
 
-            // So sánh với thời gian không đổi (tránh dò mật khẩu theo thời gian phản hồi)
             int diff = 0;
             for (int i = 0; i < inputHash.Length; i++)
             {
@@ -56,7 +46,6 @@ namespace TodoListMVC.Helpers
             return diff == 0;
         }
 
-        /// <summary>Mật khẩu tạm 8 ký tự (dùng khi quản trị viên đặt lại mật khẩu)</summary>
         public static string CreateTemporaryPassword()
         {
             const string chars = "abcdefghjkmnpqrstuvwxyz23456789";

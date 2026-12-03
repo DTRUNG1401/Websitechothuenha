@@ -5,9 +5,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TodoListMVC.Models
 {
-    /// <summary>
-    /// Công việc - ánh xạ tới bảng dbo.TodoItem
-    /// </summary>
     [Table("TodoItem")]
     public partial class TodoItem
     {
@@ -48,7 +45,6 @@ namespace TodoListMVC.Models
         [Display(Name = "Ngày tạo")]
         public DateTime CreatedDate { get; set; }
 
-        // Thời điểm hoàn thành; chỉ có giá trị khi Status = "Hoàn thành"
         [Display(Name = "Ngày hoàn thành")]
         public DateTime? CompletedDate { get; set; }
 
@@ -59,7 +55,6 @@ namespace TodoListMVC.Models
         // Một công việc có nhiều việc con
         public virtual ICollection<SubTask> SubTasks { get; set; }
 
-        /// <summary>Quá hạn: chưa hoàn thành và đã qua hạn (không lưu trong database)</summary>
         [NotMapped]
         public bool IsOverdue
         {

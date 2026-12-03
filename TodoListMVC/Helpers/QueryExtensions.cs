@@ -6,14 +6,8 @@ using TodoListMVC.Models.ViewModels;
 
 namespace TodoListMVC.Helpers
 {
-    /// <summary>
-    /// Các truy vấn EF dùng chung giữa nhiều controller.
-    /// </summary>
     public static class QueryExtensions
     {
-        /// <summary>
-        /// Danh sách công việc của một tài khoản kèm tổng số việc, số việc đã xong, số việc quá hạn (1 câu SQL).
-        /// </summary>
         public static List<CategorySummary> GetCategorySummaries(this TodoListDBContext db, int accountId)
         {
             DateTime now = DateTime.Now;

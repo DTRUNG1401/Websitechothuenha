@@ -2,9 +2,6 @@
 
 namespace TodoListMVC.Models.ViewModels
 {
-    /// <summary>
-    /// Form đăng nhập.
-    /// </summary>
     public class LoginViewModel
     {
         [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập")]
@@ -20,9 +17,6 @@ namespace TodoListMVC.Models.ViewModels
         public string ReturnUrl { get; set; }
     }
 
-    /// <summary>
-    /// Form đăng ký tài khoản mới.
-    /// </summary>
     public class RegisterViewModel
     {
         [Required(ErrorMessage = "Vui lòng nhập họ tên")]
@@ -55,9 +49,6 @@ namespace TodoListMVC.Models.ViewModels
         public string ConfirmPassword { get; set; }
     }
 
-    /// <summary>
-    /// Form sửa thông tin cá nhân.
-    /// </summary>
     public class ProfileViewModel
     {
         // Chỉ hiển thị, không cho sửa
@@ -81,9 +72,6 @@ namespace TodoListMVC.Models.ViewModels
         public int DoneCount { get; set; }
     }
 
-    /// <summary>
-    /// Form đổi mật khẩu.
-    /// </summary>
     public class ChangePasswordViewModel
     {
         [Required(ErrorMessage = "Vui lòng nhập mật khẩu hiện tại")]

@@ -6,10 +6,6 @@ using TodoListMVC.Models.ViewModels;
 
 namespace TodoListMVC.Areas.Admin.Controllers
 {
-    /// <summary>
-    /// Quản lý tài khoản: tìm kiếm, khóa / mở khóa, cấp / bỏ quyền quản trị, đặt lại mật khẩu, xóa.
-    /// Quản trị viên chỉ xem số liệu, không xem nội dung công việc của người dùng.
-    /// </summary>
     public class AccountController : AdminBaseController
     {
         private const int PageSize = 10;
@@ -122,7 +118,6 @@ namespace TodoListMVC.Areas.Admin.Controllers
             return RedirectToLocal(returnUrl, "Index");
         }
 
-        // POST: /Admin/Account/ResetPassword/5 - Đặt lại mật khẩu tạm, hiện cho quản trị viên báo người dùng
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult ResetPassword(int id, string returnUrl)
@@ -148,7 +143,6 @@ namespace TodoListMVC.Areas.Admin.Controllers
             return RedirectToLocal(returnUrl, "Index");
         }
 
-        // GET: /Admin/Account/Delete/5 - Trang xác nhận xóa (cho biết số danh sách / công việc bị xóa theo)
         public ActionResult Delete(int id)
         {
             AccountRow row = db.Accounts
@@ -197,8 +191,6 @@ namespace TodoListMVC.Areas.Admin.Controllers
             }
 
             string username = account.Username;
-            // FK_Category_Account, FK_TodoItem_Category, FK_SubTask_TodoItem đều ON DELETE CASCADE:
-            // xóa tài khoản thì danh sách, công việc, việc con của tài khoản đó bị xóa theo
             db.Accounts.Remove(account);
             db.SaveChanges();
 

@@ -1,9 +1,4 @@
 ﻿@model TodoListMVC.Models.TodoItem
-@*
-    Một dòng công việc: nút tròn đánh dấu hoàn thành, tên (bấm để xem chi tiết),
-    dòng thông tin (danh sách, hạn, việc con, trạng thái), mức ưu tiên ở bên phải.
-    ViewData["HideCategory"] = true: không hiện tên danh sách (khi đang xem trong một danh sách).
-*@
 @{
     bool done = Model.IsDone;
     bool overdue = Model.IsOverdue;

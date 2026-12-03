@@ -13,8 +13,6 @@ namespace TodoListMVC.Controllers
     {
         private const int PageSize = 10; // 10 công việc / trang
 
-        // GET: /Todo/Index/{id}?view=...&keyword=...&priority=...&sort=...&date=...&page=...
-        // id: mã danh sách (Category.CategoryId); id = null => công việc của tất cả danh sách
         public ActionResult Index(int? id, string view, string keyword, string priority, string sort, DateTime? date, int page = 1)
         {
             Category category = null;
@@ -25,7 +23,7 @@ namespace TodoListMVC.Controllers
                 category = MyCategories.FirstOrDefault(c => c.CategoryId == id.Value);
                 if (category == null)
                 {
-                    return HttpNotFound(); // Không có hoặc không phải danh sách của mình
+                    return HttpNotFound();
                 }
                 int categoryId = id.Value;
                 todos = todos.Where(t => t.CategoryId == categoryId);
@@ -125,7 +123,6 @@ namespace TodoListMVC.Controllers
             return RedirectToAction("Details", new { id = todo.TodoId });
         }
 
-        // POST: /Todo/QuickAdd - Thêm nhanh từ ô nhập ở đầu trang danh sách
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult QuickAdd([Bind(Prefix = "QuickAdd")] QuickAddModel model)
@@ -224,7 +221,6 @@ namespace TodoListMVC.Controllers
             int categoryId = todo.CategoryId;
             string title = todo.Title;
 
-            // FK_SubTask_TodoItem có ON DELETE CASCADE: các việc con bị xóa theo
             db.TodoItems.Remove(todo);
             db.SaveChanges();
 
@@ -232,7 +228,6 @@ namespace TodoListMVC.Controllers
             return RedirectToAction("Index", new { id = categoryId });
         }
 
-        // POST: /Todo/ToggleComplete/5 - Bấm ô tròn: Hoàn thành <-> Chưa làm
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult ToggleComplete(int id, string returnUrl)
@@ -251,7 +246,6 @@ namespace TodoListMVC.Controllers
             return RedirectToLocal(returnUrl, "Index");
         }
 
-        // POST: /Todo/SetStatus/5 - Đổi trạng thái (Chưa làm / Đang làm / Hoàn thành) ở trang chi tiết
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult SetStatus(int id, string status)
@@ -274,7 +268,6 @@ namespace TodoListMVC.Controllers
             return RedirectToAction("Details", new { id });
         }
 
-        // POST: /Todo/AddSubTask - Thêm việc con ngay trong trang chi tiết
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult AddSubTask([Bind(Prefix = "NewSubTask")] SubTaskFormModel form)
@@ -303,7 +296,6 @@ namespace TodoListMVC.Controllers
             return Redirect(Url.Action("Details", new { id = todo.TodoId }) + "#viec-con");
         }
 
-        // POST: /Todo/ToggleSubTask/7 - Đánh dấu việc con đã xong / chưa xong
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult ToggleSubTask(int id)
@@ -336,7 +328,6 @@ namespace TodoListMVC.Controllers
             return Redirect(Url.Action("Details", new { id = todoId }) + "#viec-con");
         }
 
-        // GET: /Todo/Calendar?year=2026&month=12 - Lịch công việc theo tháng
         public ActionResult Calendar(int? year, int? month)
         {
             DateTime today = DateTime.Today;
@@ -349,7 +340,6 @@ namespace TodoListMVC.Controllers
             }
 
             var first = new DateTime(y, m, 1);
-            // Lưới lịch bắt đầu từ thứ 2 của tuần chứa ngày 1, đủ 6 tuần (42 ô)
             int offset = ((int)first.DayOfWeek + 6) % 7;
             DateTime gridStart = first.AddDays(-offset);
             DateTime gridEnd = gridStart.AddDays(42);
@@ -382,7 +372,6 @@ namespace TodoListMVC.Controllers
             });
         }
 
-        // GET: /Todo/Export?... - Xuất danh sách đang lọc ra file Excel (.xlsx)
         public ActionResult Export(int? id, string view, string keyword, string priority, string sort, DateTime? date)
         {
             IQueryable<TodoItem> todos = MyTodos.Include(t => t.Category).Include(t => t.SubTasks);
@@ -439,7 +428,6 @@ namespace TodoListMVC.Controllers
             };
         }
 
-        // Chỉ lấy việc con thuộc công việc của chính người đang đăng nhập
         private SubTask FindMySubTask(int id)
         {
             int accountId = CurrentAccountId;

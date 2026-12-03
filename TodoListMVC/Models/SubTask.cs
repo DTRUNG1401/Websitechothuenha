@@ -3,9 +3,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TodoListMVC.Models
 {
-    /// <summary>
-    /// Việc con (danh sách kiểm tra trong một công việc) - ánh xạ tới bảng dbo.SubTask
-    /// </summary>
     [Table("SubTask")]
     public partial class SubTask
     {

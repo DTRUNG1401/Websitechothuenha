@@ -1,5 +1,4 @@
 ﻿@{
-    // Layout cho các trang công khai: giới thiệu, đăng nhập, đăng ký, trang lỗi
     string controllerName = (ViewContext.RouteData.Values["controller"] as string) ?? string.Empty;
     string actionName = (ViewContext.RouteData.Values["action"] as string) ?? string.Empty;
     bool isAbout = controllerName == "Home" && actionName == "About";

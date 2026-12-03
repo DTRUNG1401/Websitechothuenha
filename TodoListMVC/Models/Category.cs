@@ -5,9 +5,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TodoListMVC.Models
 {
-    /// <summary>
-    /// Danh sách công việc (Học tập, Công việc, Cá nhân...) - ánh xạ tới bảng dbo.Category
-    /// </summary>
     [Table("Category")]
     public partial class Category
     {

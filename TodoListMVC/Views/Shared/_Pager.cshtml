@@ -1,8 +1,4 @@
 ﻿@model TodoListMVC.Models.ViewModels.PagerModel
-@*
-    Thanh phân trang dùng chung (tự viết).
-    Hiển thị: ‹  1 … 4 5 [6] 7 8 … 20  ›
-*@
 @if (Model != null && Model.TotalPages > 1)
 {
     int start = Math.Max(1, Model.CurrentPage - 2);

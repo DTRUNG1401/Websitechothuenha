@@ -3,7 +3,6 @@
     ViewBag.Title = Model.PageTitle;
     ViewBag.SearchKeyword = Model.Keyword;
     var category = Model.CurrentCategory;
-    // Tô sáng mục menu trái: danh sách đang xem, hoặc tab (Hôm nay, Quá hạn...) khi xem tất cả
     ViewBag.ActiveNav = category != null ? "cat-" + category.CategoryId : (Model.Date.HasValue ? "calendar" : Model.View);
     string currentUrl = Request.RawUrl;
     int total = Model.CountOf(TodoViews.All);
@@ -74,7 +73,6 @@
     <button type="submit" class="btn btn-primary">Thêm</button>
 }
 
-<!-- Tab: tất cả, chưa xong, hôm nay, 7 ngày tới, quá hạn, đã xong -->
 <nav aria-label="Lọc theo tình trạng">
     <ul class="view-tabs">
         @foreach (var tab in TodoViews.Tabs)

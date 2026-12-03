@@ -5,9 +5,6 @@ using TodoListMVC.Helpers;
 
 namespace TodoListMVC.Models.ViewModels
 {
-    /// <summary>
-    /// Danh sách công việc kèm số liệu (dùng ở trang Danh sách, menu bên trái và Tổng quan).
-    /// </summary>
     public class CategorySummary
     {
         public int CategoryId { get; set; }
@@ -28,9 +25,6 @@ namespace TodoListMVC.Models.ViewModels
         }
     }
 
-    /// <summary>
-    /// Form thêm / sửa danh sách (không nhận AccountId từ form để tránh overposting).
-    /// </summary>
     public class CategoryFormViewModel
     {
         public int CategoryId { get; set; }
@@ -50,9 +44,6 @@ namespace TodoListMVC.Models.ViewModels
         }
     }
 
-    /// <summary>
-    /// Trang xác nhận xóa danh sách: chọn chuyển công việc sang danh sách khác hoặc xóa luôn.
-    /// </summary>
     public class CategoryDeleteViewModel
     {
         public Category Category { get; set; }
@@ -60,7 +51,6 @@ namespace TodoListMVC.Models.ViewModels
         public int CategoryCount { get; set; }
         public IEnumerable<SelectListItem> OtherCategories { get; set; }
 
-        // "move" = chuyển công việc sang danh sách khác, "delete" = xóa luôn công việc
         public string Option { get; set; }
         public int? MoveToCategoryId { get; set; }
 
@@ -71,9 +61,6 @@ namespace TodoListMVC.Models.ViewModels
         }
     }
 
-    /// <summary>
-    /// Dữ liệu cho trang Tổng quan của người dùng.
-    /// </summary>
     public class DashboardViewModel
     {
         public string FullName { get; set; }
@@ -97,9 +84,6 @@ namespace TodoListMVC.Models.ViewModels
         }
     }
 
-    /// <summary>
-    /// Menu bên trái của trang người dùng.
-    /// </summary>
     public class SidebarViewModel
     {
         public string Active { get; set; }

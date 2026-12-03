@@ -1,9 +1,4 @@
-﻿/* =====================================================================
-   TodoList – app.css
-   Giao diện trang công khai (giới thiệu, đăng nhập, đăng ký) và trang của
-   người dùng (tổng quan, công việc, danh sách, lịch). Nạp sau theme.css.
-   ===================================================================== */
-
+﻿
 .site-main:focus,
 .app-main:focus {
     outline: none;
@@ -37,9 +32,6 @@
     font-size: 1.125rem;
 }
 
-/* =====================================================================
-   TRANG CÔNG KHAI (_PublicLayout)
-   ===================================================================== */
 .public-header {
     position: sticky;
     top: 0;
@@ -138,7 +130,6 @@
     color: var(--tl-gray-600);
 }
 
-/* Khung minh họa giao diện danh sách công việc (dựng bằng HTML, không dùng ảnh) */
 .demo-board {
     border: 1px solid var(--tl-gray-200);
     border-radius: var(--tl-radius);
@@ -393,9 +384,6 @@
     font-size: .8125rem;
 }
 
-/* =====================================================================
-   TRANG NGƯỜI DÙNG (_Layout): thanh trên + menu trái + nội dung
-   ===================================================================== */
 .app-body {
     background: var(--tl-gray-50);
 }
@@ -851,9 +839,6 @@ a.stat-box:hover {
     font-weight: 500;
 }
 
-/* =====================================================================
-   DANH SÁCH CÔNG VIỆC
-   ===================================================================== */
 .quick-add {
     display: flex;
     flex-wrap: wrap;
@@ -1197,7 +1182,6 @@ a.stat-box:hover {
     white-space: nowrap;
 }
 
-/* Cột phải hẹp (992–1279px): 3 nút không đủ chỗ cho chữ "Hoàn thành" => xếp dọc */
 @media (min-width: 992px) and (max-width: 1279.98px) {
     .status-switch {
         grid-template-columns: 1fr;

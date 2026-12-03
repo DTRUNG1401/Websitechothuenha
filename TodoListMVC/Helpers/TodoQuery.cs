@@ -4,9 +4,6 @@ using TodoListMVC.Models;
 
 namespace TodoListMVC.Helpers
 {
-    /// <summary>
-    /// Các "chế độ xem" (tab) của danh sách công việc. Giá trị nằm trên URL: /Todo?view=hom-nay
-    /// </summary>
     public static class TodoViews
     {
         public const string All = "tat-ca";
@@ -51,9 +48,6 @@ namespace TodoListMVC.Helpers
         }
     }
 
-    /// <summary>
-    /// Cách sắp xếp danh sách công việc. Giá trị nằm trên URL: /Todo?sort=uu-tien
-    /// </summary>
     public static class TodoSorts
     {
         public const string DueDate = "han";
@@ -70,12 +64,8 @@ namespace TodoListMVC.Helpers
         };
     }
 
-    /// <summary>
-    /// Lọc và sắp xếp công việc bằng LINQ to Entities (EF dịch sang SQL có tham số, không ghép chuỗi SQL).
-    /// </summary>
     public static class TodoQuery
     {
-        /// <summary>Lọc theo tab: tất cả, chưa xong, hôm nay, 7 ngày tới, quá hạn, đã xong</summary>
         public static IQueryable<TodoItem> ApplyView(this IQueryable<TodoItem> todos, string view, DateTime now)
         {
             DateTime today = now.Date;
@@ -98,7 +88,6 @@ namespace TodoListMVC.Helpers
             }
         }
 
-        /// <summary>Tìm theo từ khóa trong tên và ghi chú (collation Vietnamese_CI_AI: không phân biệt dấu)</summary>
         public static IQueryable<TodoItem> ApplyKeyword(this IQueryable<TodoItem> todos, string keyword)
         {
             if (string.IsNullOrWhiteSpace(keyword))
@@ -125,7 +114,6 @@ namespace TodoListMVC.Helpers
                 case TodoSorts.Title:
                     return todos.OrderBy(t => t.Title).ThenBy(t => t.TodoId);
                 default:
-                    // Việc chưa xong lên trước, rồi theo hạn gần nhất; việc không có hạn xếp cuối
                     return todos
                         .OrderBy(t => t.Status == TodoStatus.Done ? 1 : 0)
                         .ThenBy(t => t.DueDate == null ? 1 : 0)

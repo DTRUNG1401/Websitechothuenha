@@ -5,9 +5,6 @@ using TodoListMVC.Models.ViewModels;
 
 namespace TodoListMVC.Controllers
 {
-    /// <summary>
-    /// Trang lỗi thân thiện. Được gọi từ Application_Error (Global.asax) và từ httpErrors (Web.config).
-    /// </summary>
     [AllowAnonymous]
     public class ErrorController : Controller
     {
@@ -54,7 +51,6 @@ namespace TodoListMVC.Controllers
                 model.Message = "Nội dung gửi lên vượt quá dung lượng cho phép.";
             }
 
-            // Chỉ hiện chi tiết kỹ thuật khi chạy trên máy cá nhân (localhost) để dễ sửa lỗi
             if (exception != null && Request.IsLocal)
             {
                 model.Detail = exception.GetType().FullName + ": " + exception.Message

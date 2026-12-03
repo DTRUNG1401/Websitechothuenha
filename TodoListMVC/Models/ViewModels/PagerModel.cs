@@ -2,9 +2,6 @@
 
 namespace TodoListMVC.Models.ViewModels
 {
-    /// <summary>
-    /// Dữ liệu cho partial view _Pager (thanh phân trang dùng chung).
-    /// </summary>
     public class PagerModel
     {
         public PagerModel(int currentPage, int totalPages, Func<int, string> pageUrl)

@@ -10,7 +10,6 @@ namespace TodoListMVC.Controllers
 {
     public class DashboardController : AppController
     {
-        // GET: /Dashboard - Tổng quan công việc của người đang đăng nhập
         public ActionResult Index()
         {
             DateTime now = DateTime.Now;
@@ -35,7 +34,6 @@ namespace TodoListMVC.Controllers
 
                 Overdue = todos.Where(t => t.Status != TodoStatus.Done && t.DueDate < now)
                     .OrderBy(t => t.DueDate).Take(5).ToList(),
-                // Việc hôm nay (cả việc đã xong trong hôm nay) – việc chưa xong lên trước
                 Today = todos.Where(t => t.DueDate >= today && t.DueDate < tomorrow)
                     .OrderBy(t => t.Status == TodoStatus.Done ? 1 : 0).ThenBy(t => t.DueDate).ToList(),
                 Upcoming = todos.Where(t => t.Status != TodoStatus.Done && t.DueDate >= tomorrow && t.DueDate < weekEnd)
